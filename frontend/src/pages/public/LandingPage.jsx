@@ -2,91 +2,101 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowRight, Briefcase, BadgeCheck, Calculator, CalendarRange, ChevronDown, Cpu, FileCheck2,
-  GraduationCap, HeartPulse, Lock, MapPin, MessageCircle, Play, ShieldCheck, Sparkles, Wrench, X, Zap,
+  ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Building2, CalendarDays, ChevronDown,
+  CircleCheck, ClipboardList, GraduationCap, Laptop, LibraryBig, LockKeyhole, MapPin,
+  MessageCircle, Play, School, ShieldCheck, Users, X,
 } from 'lucide-react';
 import { listarProgramas, obtenerConvocatoria } from '../../services/publicInscripcionService';
 import { WhatsAppIcon } from '../../components/common/Icons';
 import { urlVideoPara } from '../../config/videosProgramas';
 
-const WHATSAPP = (import.meta.env.VITE_WHATSAPP_NUMERO || '').replace(/\D/g, '');
+const WHATSAPP = (import.meta.env.VITE_WHATSAPP_NUMERO || '').replace(/\\D/g, '');
 const DIRECCION = import.meta.env.VITE_DIRECCION_INSTITUTO || '';
 const ANIO = new Date().getFullYear();
 
 const ICONOS_PROGRAMA = [
-  { clave: 'computaci', icono: Cpu },
-  { clave: 'administra', icono: Briefcase },
-  { clave: 'enfermer', icono: HeartPulse },
-  { clave: 'contabil', icono: Calculator },
-  { clave: 'mec', icono: Wrench },
+  { clave: 'computaci', icono: Laptop },
+  { clave: 'administra', icono: Building2 },
+  { clave: 'enfermer', icono: ShieldCheck },
+  { clave: 'contabil', icono: ClipboardList },
+  { clave: 'mec', icono: LibraryBig },
 ];
 
-const BENEFICIOS = [
-  { icono: GraduationCap, titulo: 'Formación técnica', texto: 'Cinco programas para que elijas la carrera que quieres estudiar y te prepares para el instituto.' },
-  { icono: ShieldCheck, titulo: 'Identidad validada', texto: 'Tus nombres y apellidos se recuperan automáticamente desde RENIEC. No tienes que escribirlos.' },
-  { icono: Zap, titulo: 'Inscripción en minutos', texto: 'Todo el proceso se completa en línea, desde tu celular o computadora.' },
-  { icono: FileCheck2, titulo: 'Constancia digital', texto: 'Al terminar recibes un código de inscripción como comprobante de tu registro.' },
-  { icono: MessageCircle, titulo: 'Consultas directas', texto: 'Resuelve tus dudas con la secretaría académica por los canales oficiales.' },
-  { icono: BadgeCheck, titulo: 'Totalmente gratuito', texto: 'La inscripción no tiene costo. Solo necesitas tu DNI y un celular activo.' },
+const PILARES = [
+  {
+    icono: BookOpen,
+    titulo: 'Aprendizaje con propósito',
+    texto: 'Una etapa de preparación académica para fortalecer conocimientos y avanzar con mejores herramientas.',
+  },
+  {
+    icono: Users,
+    titulo: 'Acompañamiento institucional',
+    texto: 'La información de cada convocatoria y programa se presenta desde un único canal de inscripción.',
+  },
+  {
+    icono: ShieldCheck,
+    titulo: 'Registro responsable',
+    texto: 'Los datos se validan y se utilizan para administrar el proceso de inscripción del CNA.',
+  },
 ];
 
 const PASOS = [
-  { titulo: 'Elige tu carrera', texto: 'Mira el video y los detalles del programa que te interesa.' },
-  { titulo: 'Pulsa "Matricularme"', texto: 'El formulario se abre con tu carrera ya seleccionada.' },
-  { titulo: 'Ingresa tu DNI', texto: 'Tus nombres se completan automáticamente con RENIEC.' },
-  { titulo: 'Recibe tu constancia', texto: 'Guarda el código que aparece en pantalla como comprobante.' },
+  { titulo: 'Revisa la convocatoria', texto: 'Consulta las fechas y los programas habilitados por la institución.' },
+  { titulo: 'Prepara tus datos', texto: 'Ten a la mano tu DNI, un celular activo y el nombre de tu colegio de procedencia.' },
+  { titulo: 'Completa la ficha', texto: 'Registra tu información y selecciona el programa que deseas seguir.' },
+  { titulo: 'Guarda tu código', texto: 'Al finalizar, recibirás un código que identifica tu registro para futuras consultas.' },
 ];
 
 const REQUISITOS = [
-  'DNI vigente de 8 dígitos',
-  'Celular activo con WhatsApp',
-  'Nombre de tu colegio de procedencia',
-  'Elegir una de las carreras disponibles',
+  'Documento Nacional de Identidad (DNI).',
+  'Número de celular activo de nueve dígitos.',
+  'Institución educativa de procedencia.',
+  'Programa disponible en la convocatoria vigente.',
 ];
 
 function iconoPrograma(nombre) {
-  const n = (nombre || '').toLowerCase();
-  return ICONOS_PROGRAMA.find((item) => n.includes(item.clave))?.icono ?? GraduationCap;
+  const normalizado = (nombre || '').toLowerCase();
+  const coincidencia = ICONOS_PROGRAMA.find((item) => normalizado.includes(item.clave));
+  return coincidencia ? coincidencia.icono : GraduationCap;
 }
 
 function formatearFecha(fecha) {
   if (!fecha) return '';
-  return new Date(`${fecha}T00:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(fecha + 'T00:00:00').toLocaleDateString('es-PE', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
-function Seccion({ id, eyebrow, titulo, texto, children }) {
+function EncabezadoSeccion({ etiqueta, titulo, texto }) {
   return (
-    <section id={id} className="scroll-mt-24 px-4 py-16 sm:px-6 lg:py-20">
-      <div className="mx-auto max-w-7xl">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5 }}
-          className="mx-auto mb-10 max-w-2xl text-center"
-        >
-          <p className="eyebrow">{eyebrow}</p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold text-navy sm:text-4xl">{titulo}</h2>
-          {texto ? <p className="mt-3 text-sm leading-6 text-slate-500 sm:text-base">{texto}</p> : null}
-        </motion.div>
-        {children}
-      </div>
-    </section>
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.45 }}
+      className="mx-auto mb-11 max-w-2xl text-center"
+    >
+      <span className="eyebrow">{etiqueta}</span>
+      <h2 className="mt-3 text-3xl font-extrabold leading-tight text-navy sm:text-4xl">{titulo}</h2>
+      {texto ? <p className="mt-4 text-base leading-7 text-slate-500">{texto}</p> : null}
+    </motion.div>
   );
 }
 
 function ModalPrograma({ programa, onCerrar }) {
   const Icono = iconoPrograma(programa.nombre);
-  const urlVideo = urlVideoPara(programa.nombre);
+  const video = urlVideoPara(programa.nombre);
 
   useEffect(() => {
-    const alPresionar = (event) => {
+    const cerrarConEscape = (event) => {
       if (event.key === 'Escape') onCerrar();
     };
-    document.addEventListener('keydown', alPresionar);
+    document.addEventListener('keydown', cerrarConEscape);
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', alPresionar);
+      document.removeEventListener('keydown', cerrarConEscape);
       document.body.style.overflow = '';
     };
   }, [onCerrar]);
@@ -95,12 +105,12 @@ function ModalPrograma({ programa, onCerrar }) {
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={programa.nombre}
+      aria-label={'Información de ' + programa.nombre}
       onClick={onCerrar}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-deep/75 p-4 backdrop-blur-sm"
     >
       <motion.div
         onClick={(event) => event.stopPropagation()}
@@ -113,43 +123,42 @@ function ModalPrograma({ programa, onCerrar }) {
           type="button"
           onClick={onCerrar}
           aria-label="Cerrar"
-          className="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-navy shadow ring-1 ring-line hover:bg-white"
+          className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white text-navy shadow-md ring-1 ring-line transition hover:bg-mist"
         >
           <X size={18} />
         </button>
 
-        {urlVideo ? (
+        {video ? (
           <div className="aspect-video w-full bg-navy">
             <iframe
               className="h-full w-full"
-              src={urlVideo}
-              title={`Video: ${programa.nombre}`}
+              src={video}
+              title={'Presentación del programa ' + programa.nombre}
               allow="accelerometer; encrypted-media; picture-in-picture"
               allowFullScreen
             />
           </div>
         ) : (
-          <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-navy to-navy-royal text-white">
-            <Play size={36} className="text-gold-soft" />
-            <p className="text-sm font-semibold">Video de presentación próximamente</p>
+          <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-navy to-navy-royal text-white">
+            <Play size={38} className="text-gold-soft" />
+            <p className="text-sm font-bold">Presentación del programa próximamente</p>
           </div>
         )}
 
         <div className="p-6 sm:p-8">
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-gold-pale text-gold">
-            <Icono size={22} />
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal">
+            <Icono size={25} />
           </span>
-          <h3 className="mt-4 font-display text-2xl font-extrabold text-navy">{programa.nombre}</h3>
-          <p className="mt-3 text-sm leading-6 text-slate-600">{programa.descripcion}</p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link to={`/inscripcion?programa=${programa.id}`} className="btn-primary flex-1 !py-3 text-base">
-              Matricularme en esta carrera <ArrowRight size={17} />
+          <h3 className="mt-5 text-2xl font-extrabold text-navy">{programa.nombre}</h3>
+          <p className="mt-3 text-sm leading-7 text-slate-600">{programa.descripcion}</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link to={'/inscripcion?programa=' + programa.id} className="btn-primary flex-1 !py-3">
+              Iniciar inscripción <ArrowRight size={17} />
             </Link>
             <button type="button" onClick={onCerrar} className="btn-ghost flex-1 !py-3">
-              Seguir explorando
+              Volver a programas
             </button>
           </div>
-          <p className="mt-4 text-center text-xs font-semibold text-emerald-600">Inscripción gratuita</p>
         </div>
       </motion.div>
     </motion.div>
@@ -160,10 +169,10 @@ export default function LandingPage() {
   const [programas, setProgramas] = useState(null);
   const [errorProgramas, setErrorProgramas] = useState(false);
   const [convocatoria, setConvocatoria] = useState(null);
-  const [abierta, setAbierta] = useState(0);
-  const [seleccionado, setSeleccionado] = useState(null);
+  const [preguntaAbierta, setPreguntaAbierta] = useState(0);
+  const [programaSeleccionado, setProgramaSeleccionado] = useState(null);
 
-  const cerrarModal = useCallback(() => setSeleccionado(null), []);
+  const cerrarPrograma = useCallback(() => setProgramaSeleccionado(null), []);
 
   useEffect(() => {
     listarProgramas()
@@ -172,234 +181,335 @@ export default function LandingPage() {
         setErrorProgramas(true);
         setProgramas([]);
       });
+
     obtenerConvocatoria()
       .then(setConvocatoria)
       .catch(() => setConvocatoria(null));
   }, []);
 
   const preguntas = [
-    { p: '¿La inscripción tiene algún costo?', r: 'No. La inscripción es gratuita. Solo necesitas tu DNI y un número de celular activo.' },
-    { p: '¿Necesito crear una cuenta?', r: 'No. Basta con tu DNI y tu celular. Tus nombres se completan automáticamente.' },
-    { p: '¿Cuándo puedo inscribirme?', r: convocatoria
-        ? `Durante ${convocatoria.nombre}, del ${formatearFecha(convocatoria.fechaInicio)} al ${formatearFecha(convocatoria.fechaFin)}.`
-        : 'Consulta las fechas vigentes con la secretaría académica del instituto.' },
-    { p: '¿Puedo inscribirme en más de un programa?', r: 'Cada DNI puede registrar una inscripción por convocatoria. El sistema rechaza los registros duplicados.' },
-    { p: '¿Por qué no puedo abrir una nueva convocatoria?', r: 'Solo puede estar abierta una convocatoria a la vez. Se habilita la siguiente cuando termina la vigente.' },
-    { p: '¿Mis datos están seguros?', r: 'Tus datos se usan únicamente para el proceso de admisión del Centro de Nivelación Académica.' },
-    { p: '¿Qué pasa si RENIEC no encuentra mi DNI?', r: 'Puedes completar tus nombres manualmente en la ficha. Si el problema continúa, comunícate con secretaría.' },
+    {
+      pregunta: '¿Qué es el Centro de Nivelación Académica?',
+      respuesta: 'Es el espacio institucional orientado a la preparación académica de los postulantes. Aquí puedes consultar los programas disponibles y realizar tu inscripción.',
+    },
+    {
+      pregunta: '¿La inscripción tiene algún costo?',
+      respuesta: 'El proceso de inscripción del CNA es gratuito. Revisa siempre las condiciones publicadas para la convocatoria vigente.',
+    },
+    {
+      pregunta: '¿Qué sucede después de enviar mi ficha?',
+      respuesta: 'El sistema registra tu solicitud y genera un código de inscripción. El personal autorizado podrá revisar y gestionar la información desde el panel institucional.',
+    },
+    {
+      pregunta: '¿Recibo un certificado al momento de inscribirme?',
+      respuesta: 'No. El código confirma únicamente que tu inscripción fue registrada. El certificado académico solo podrá emitirse cuando hayas culminado el programa y la institución haya validado esa culminación.',
+    },
+    {
+      pregunta: '¿Cómo se consultan las fechas de inscripción?',
+      respuesta: convocatoria
+        ? 'La convocatoria vigente es ' + convocatoria.nombre + ', del ' + formatearFecha(convocatoria.fechaInicio) + ' al ' + formatearFecha(convocatoria.fechaFin) + '.'
+        : 'Las fechas se publicarán cuando la institución habilite una convocatoria. También puedes solicitar información a secretaría.',
+    },
+    {
+      pregunta: '¿Qué hago si mis datos no aparecen al ingresar el DNI?',
+      respuesta: 'Verifica el número ingresado y vuelve a intentarlo. Si la consulta de identidad no está disponible, sigue las indicaciones del formulario o comunícate con secretaría.',
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-mist bg-[url('/images/pattern-grid.svg')] text-slate-700">
-      <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2.5 sm:px-6">
+    <div className="min-h-screen bg-mist text-slate-700">
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
           <a href="#inicio" className="flex min-w-0 items-center gap-3">
-            <img src="/images/logo-institucion.png" alt="Logo del IESTP Andrés Avelino Cáceres Dorregaray" className="h-12 w-auto shrink-0 sm:h-14" />
-            <div className="min-w-0 leading-tight">
-              <p className="truncate font-display text-xs font-extrabold uppercase tracking-wide text-navy sm:text-sm">IESTP Andrés Avelino Cáceres Dorregaray</p>
-              <p className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-gold sm:text-xs">Centro de Nivelación Académica</p>
-            </div>
+            <img
+              src="/images/logo-institucion.png"
+              alt="Logotipo institucional"
+              className="h-12 w-auto shrink-0 sm:h-14"
+            />
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-xs font-extrabold uppercase tracking-wide text-navy sm:text-sm">
+                IESTP Andrés Avelino Cáceres Dorregaray
+              </span>
+              <span className="mt-1 block truncate text-[11px] font-bold uppercase tracking-[0.14em] text-navy-royal">
+                Centro de Nivelación Académica
+              </span>
+            </span>
           </a>
-          <nav className="ml-auto hidden items-center gap-6 text-sm font-semibold text-navy lg:flex">
-            <a href="#programas" className="transition hover:text-gold">Carreras</a>
-            <a href="#beneficios" className="transition hover:text-gold">Beneficios</a>
-            <a href="#requisitos" className="transition hover:text-gold">Cómo inscribirte</a>
-            <a href="#preguntas" className="transition hover:text-gold">Preguntas</a>
+
+          <nav className="ml-auto hidden items-center gap-6 text-sm font-bold text-slate-600 lg:flex">
+            <a href="#institucion" className="transition hover:text-navy-royal">Institución</a>
+            <a href="#programas" className="transition hover:text-navy-royal">Programas</a>
+            <a href="#proceso" className="transition hover:text-navy-royal">Proceso</a>
+            <a href="#preguntas" className="transition hover:text-navy-royal">Ayuda</a>
           </nav>
-          <Link to="/inscripcion" className="btn-primary ml-auto !py-2 lg:ml-0">
-            Matricularme <ArrowRight size={15} />
+
+          <Link to="/inscripcion" className="btn-primary ml-auto !px-4 !py-2.5 lg:ml-0">
+            <span className="hidden sm:inline">Iniciar inscripción</span>
+            <span className="sm:hidden">Inscribirme</span>
+            <ArrowRight size={16} />
           </Link>
         </div>
       </header>
 
       <main>
-        <section id="inicio" className="relative overflow-hidden bg-navy text-white">
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-40"
-            style={{ backgroundImage: "url('/images/estudiantes.jpg')" }}
-            aria-hidden="true"
+        <section id="inicio" className="relative isolate overflow-hidden bg-navy text-white">
+          <img
+            src="/images/hero-campus.svg"
+            alt="Ilustración del campus de una institución educativa"
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-navy/50" aria-hidden="true" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(245,158,11,0.25),transparent_40%),radial-gradient(circle_at_5%_95%,rgba(29,78,216,0.4),transparent_50%)]" />
-          <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-gold-soft ring-1 ring-gold/40">
-                <Sparkles size={13} /> {convocatoria ? 'Matrícula abierta · Gratuita' : 'Centro de Nivelación Académica'}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0C2636]/95 via-[#15364A]/88 to-[#15364A]/48" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_12%,rgba(217,173,101,0.20),transparent_34%)]" />
+
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-28">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55 }}
+              className="max-w-2xl"
+            >
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#F4D9A8] backdrop-blur">
+                <School size={15} />
+                Portal institucional · CNA
               </span>
-              <h1 className="mt-5 font-display text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
-                Empieza tu <span className="text-gold-soft">carrera técnica</span> hoy
+              <h1 className="mt-6 text-4xl font-extrabold leading-[1.12] sm:text-5xl lg:text-6xl">
+                Aprender hoy. <span className="text-[#E6C384]">Construir oportunidades</span> para mañana.
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-white/75">
-                Elige entre cinco programas, mira el video de cada carrera y matricúlate en línea en minutos. La inscripción es gratuita.
+              <p className="mt-6 max-w-xl text-base leading-8 text-white/80 sm:text-lg">
+                Conoce la oferta formativa del Centro de Nivelación Académica y realiza tu inscripción de manera sencilla, ordenada y segura.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href="#programas" className="btn-gold !py-3 !px-6 text-base">
-                  Explorar carreras <ArrowRight size={17} />
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="#programas" className="btn-gold !px-6 !py-3.5">
+                  Explorar programas <ArrowRight size={17} />
                 </a>
-                <Link to="/inscripcion" className="btn !py-3 !px-6 text-base bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20">
-                  Ir directo a matrícula
+                <Link to="/inscripcion" className="btn !border !border-white/35 !bg-white/10 !px-6 !py-3.5 !text-white hover:!bg-white/20">
+                  Completar mi ficha
                 </Link>
               </div>
               {convocatoria ? (
-                <p className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs text-white/85">
-                  <CalendarRange size={14} className="text-gold-soft" />
-                  {convocatoria.nombre}: del {formatearFecha(convocatoria.fechaInicio)} al {formatearFecha(convocatoria.fechaFin)}
-                </p>
-              ) : null}
+                <div className="mt-8 inline-flex max-w-full items-start gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+                  <CalendarDays size={19} className="mt-0.5 shrink-0 text-[#E6C384]" />
+                  <div>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-white/65">Convocatoria vigente</p>
+                    <p className="mt-1 text-sm font-bold">{convocatoria.nombre}</p>
+                    <p className="mt-0.5 text-xs text-white/70">
+                      {formatearFecha(convocatoria.fechaInicio)} al {formatearFecha(convocatoria.fechaFin)}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-7 text-sm text-white/70">Consulta la disponibilidad de inscripción en la convocatoria institucional.</p>
+              )}
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className="grid content-center gap-4 sm:grid-cols-2">
-              {[
-                { valor: programas ? String(programas.length) : '…', etiqueta: 'carreras técnicas' },
-                { valor: 'Gratis', etiqueta: 'inscripción sin costo' },
-                { valor: 'En línea', etiqueta: 'proceso desde tu celular' },
-                { valor: 'Digital', etiqueta: 'constancia de matrícula' },
-              ].map((dato) => (
-                <div key={dato.etiqueta} className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur">
-                  <p className="font-display text-3xl font-extrabold text-gold-soft">{dato.valor}</p>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-white/70">{dato.etiqueta}</p>
-                </div>
-              ))}
-            </motion.div>
+            <motion.aside
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.55, delay: 0.12 }}
+              className="rounded-[28px] border border-white/20 bg-white/95 p-6 text-navy shadow-lift backdrop-blur sm:p-8"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-navy-royal">Información para postulantes</span>
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal">
+                  <GraduationCap size={23} />
+                </span>
+              </div>
+              <h2 className="mt-5 text-2xl font-extrabold leading-tight">Tu proceso comienza con una ficha completa.</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-500">
+                Revisa tus datos antes de enviar el formulario. El sistema asignará un código para identificar tu inscripción.
+              </p>
+              <div className="mt-6 space-y-3">
+                {[
+                  'Validación de identidad',
+                  'Selección del programa',
+                  'Registro de colegio de procedencia',
+                  'Código de seguimiento de inscripción',
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-3 rounded-xl bg-mist px-3 py-3">
+                    <CircleCheck size={18} className="shrink-0 text-navy-royal" />
+                    <span className="text-sm font-bold text-slate-700">{item}</span>
+                  </div>
+                ))}
+              </div>
+              <Link to="/inscripcion" className="btn-primary mt-7 w-full !py-3.5">
+                Ir al formulario <ArrowUpRight size={17} />
+              </Link>
+              <p className="mt-4 text-center text-[11px] leading-5 text-slate-400">
+                El registro no constituye un certificado ni acredita la culminación del programa.
+              </p>
+            </motion.aside>
           </div>
         </section>
 
-        <Seccion id="programas" eyebrow="Oferta académica" titulo="Elige tu carrera" texto="Mira el video de presentación, conoce el programa y matricúlate con un solo clic.">
-          {programas === null ? (
-            <p className="text-center text-sm text-slate-500">Cargando carreras…</p>
-          ) : errorProgramas ? (
-            <p className="text-center text-sm text-rose-600">No pudimos cargar las carreras. Recarga la página para intentarlo de nuevo.</p>
-          ) : programas.length === 0 ? (
-            <p className="text-center text-sm text-slate-500">Por ahora no hay carreras disponibles.</p>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {programas.map((programa, i) => {
-                const Icono = iconoPrograma(programa.nombre);
-                return (
-                  <motion.article
-                    key={programa.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.05 }}
-                    className="card group flex flex-col p-6 transition hover:-translate-y-1 hover:shadow-lift"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="grid h-12 w-12 place-items-center rounded-xl bg-gold-pale text-gold transition group-hover:bg-gold group-hover:text-white">
-                        <Icono size={22} />
-                      </span>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">Gratuito</span>
-                    </div>
-                    <h3 className="mt-4 font-display text-lg font-bold text-navy">{programa.nombre}</h3>
-                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-500">{programa.descripcion}</p>
-                    <div className="mt-5 grid gap-2 sm:grid-cols-2">
-                      <button type="button" onClick={() => setSeleccionado(programa)} className="btn-ghost !py-2.5 text-sm">
-                        <Play size={15} /> Ver video
-                      </button>
-                      <Link to={`/inscripcion?programa=${programa.id}`} className="btn-primary !py-2.5 text-sm">
-                        Matricularme <ArrowRight size={15} />
-                      </Link>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </div>
-          )}
-        </Seccion>
-
-        <div className="bg-white">
-          <Seccion id="beneficios" eyebrow="¿Por qué elegirnos?" titulo="Estudia sin preocupaciones">
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {BENEFICIOS.map((b, i) => (
-                <motion.div
-                  key={b.titulo}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05 }}
-                  className="card p-6"
-                >
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-navy text-gold-soft">
-                    <b.icono size={20} />
-                  </span>
-                  <h3 className="mt-4 font-display text-base font-bold text-navy">{b.titulo}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-500">{b.texto}</p>
-                </motion.div>
-              ))}
-            </div>
-          </Seccion>
-        </div>
-
-        <Seccion id="requisitos" eyebrow="Paso a paso" titulo="Matricularte es muy sencillo">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="card p-6 sm:p-8">
-              <ol className="space-y-6">
-                {PASOS.map((paso, i) => (
-                  <li key={paso.titulo} className="flex gap-4">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold font-display text-sm font-bold text-white shadow-md">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <p className="font-display text-base font-bold text-navy">{paso.titulo}</p>
-                      <p className="mt-0.5 text-sm text-slate-500">{paso.texto}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="card flex flex-col p-6 sm:p-8">
-              <p className="font-display text-lg font-bold text-navy">Lo que necesitas</p>
-              <ul className="mt-5 space-y-3">
-                {REQUISITOS.map((r) => (
-                  <li key={r} className="flex items-start gap-3 text-sm text-slate-600">
-                    <BadgeCheck size={18} className="mt-0.5 shrink-0 text-emerald-500" />
-                    {r}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto pt-8">
-                <Link to="/inscripcion" className="btn-primary w-full !py-3 text-base">
-                  Matricularme ahora <ArrowRight size={17} />
-                </Link>
-              </div>
-            </div>
+        <section id="institucion" className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-20">
+          <div>
+            <span className="eyebrow">Nuestra institución</span>
+            <h2 className="mt-3 text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
+              Un entorno educativo que acompaña tu siguiente paso.
+            </h2>
+            <p className="mt-5 text-base leading-8 text-slate-600">
+              El Centro de Nivelación Académica forma parte de la propuesta institucional del IESTP “Andrés Avelino Cáceres Dorregaray”. Este portal organiza la información de los programas y facilita el registro de los postulantes.
+            </p>
+            <a href="#proceso" className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-navy-royal hover:underline">
+              Conoce cómo participar <ArrowRight size={16} />
+            </a>
           </div>
-        </Seccion>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {PILARES.map((pilar, index) => (
+              <motion.article
+                key={pilar.titulo}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.06 }}
+                className="rounded-2xl border border-line bg-white p-5 shadow-card"
+              >
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal">
+                  <pilar.icono size={22} />
+                </span>
+                <h3 className="mt-4 text-base font-extrabold leading-snug text-navy">{pilar.titulo}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-500">{pilar.texto}</p>
+              </motion.article>
+            ))}
+          </div>
+        </section>
 
-        <div className="bg-white">
-          <Seccion id="preguntas" eyebrow="Preguntas frecuentes" titulo="Resolvemos tus dudas">
-            <div className="mx-auto max-w-3xl divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
-              {preguntas.map((item, i) => {
-                const expandida = abierta === i;
+        <section id="programas" className="bg-white px-4 py-16 sm:px-6 lg:py-20">
+          <div className="mx-auto max-w-7xl">
+            <EncabezadoSeccion
+              etiqueta="Oferta formativa"
+              titulo="Programas disponibles"
+              texto="Conoce las alternativas habilitadas para la convocatoria y revisa su información antes de completar tu inscripción."
+            />
+
+            {programas === null ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {[1, 2, 3].map((item) => <div key={item} className="skeleton h-56 rounded-2xl" />)}
+              </div>
+            ) : errorProgramas ? (
+              <p className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-center text-sm text-red-700">
+                No fue posible cargar la oferta formativa. Actualiza la página para volver a intentarlo.
+              </p>
+            ) : programas.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-line bg-mist px-5 py-12 text-center">
+                <BookOpen size={30} className="mx-auto text-slate-400" />
+                <p className="mt-3 font-bold text-navy">No hay programas publicados</p>
+                <p className="mt-1 text-sm text-slate-500">La oferta aparecerá cuando la institución habilite los programas.</p>
+              </div>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {programas.map((programa, index) => {
+                  const Icono = iconoPrograma(programa.nombre);
+                  return (
+                    <motion.article
+                      key={programa.id}
+                      initial={{ opacity: 0, y: 18 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.05 }}
+                      className="group flex flex-col rounded-2xl border border-line bg-white p-6 shadow-card transition duration-200 hover:-translate-y-1 hover:border-navy-royal/30 hover:shadow-lift"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal transition group-hover:bg-navy group-hover:text-white">
+                          <Icono size={25} />
+                        </span>
+                        <span className="rounded-full bg-[#F7EEDC] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#805B2B]">
+                          Oferta CNA
+                        </span>
+                      </div>
+                      <h3 className="mt-5 text-lg font-extrabold leading-snug text-navy">{programa.nombre}</h3>
+                      <p className="mt-3 flex-1 text-sm leading-7 text-slate-500">{programa.descripcion}</p>
+                      <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
+                        <button type="button" onClick={() => setProgramaSeleccionado(programa)} className="btn-ghost flex-1 !px-3">
+                          <Play size={15} /> Presentación
+                        </button>
+                        <Link to={'/inscripcion?programa=' + programa.id} className="btn-primary flex-1 !px-3">
+                          Inscribirme <ArrowRight size={15} />
+                        </Link>
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section id="proceso" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
+          <EncabezadoSeccion
+            etiqueta="Proceso de inscripción"
+            titulo="Cuatro pasos para completar tu registro"
+            texto="Ten tus datos preparados y revisa la información antes de enviar la ficha."
+          />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PASOS.map((paso, index) => (
+              <article key={paso.titulo} className="relative rounded-2xl border border-line bg-white p-6 shadow-card">
+                <span className="font-mono text-sm font-semibold text-navy-royal">0{index + 1}</span>
+                <h3 className="mt-4 text-base font-extrabold text-navy">{paso.titulo}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-500">{paso.texto}</p>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-7 grid gap-5 rounded-3xl bg-[#E8F1EE] p-6 sm:grid-cols-[1fr_1.2fr] sm:p-8">
+            <div>
+              <span className="eyebrow">Antes de comenzar</span>
+              <h3 className="mt-2 text-xl font-extrabold text-navy">Prepara estos datos</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">La ficha te solicitará información personal y académica para registrar tu participación.</p>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {REQUISITOS.map((requisito) => (
+                <li key={requisito} className="flex items-start gap-2 rounded-xl bg-white/80 px-4 py-3 text-sm font-semibold text-slate-700">
+                  <BadgeCheck size={17} className="mt-0.5 shrink-0 text-navy-royal" />
+                  {requisito}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="preguntas" className="bg-white px-4 py-16 sm:px-6 lg:py-20">
+          <div className="mx-auto max-w-4xl">
+            <EncabezadoSeccion
+              etiqueta="Centro de ayuda"
+              titulo="Preguntas frecuentes"
+              texto="Información útil para realizar tu inscripción y conocer qué sucede después del registro."
+            />
+            <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+              {preguntas.map((item, index) => {
+                const activa = preguntaAbierta === index;
                 return (
-                  <div key={item.p}>
+                  <div key={item.pregunta} className="border-b border-line last:border-b-0">
                     <button
                       type="button"
-                      onClick={() => setAbierta(expandida ? -1 : i)}
-                      aria-expanded={expandida}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-mist"
+                      onClick={() => setPreguntaAbierta(activa ? -1 : index)}
+                      aria-expanded={activa}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-mist sm:px-6"
                     >
-                      <span className="font-semibold text-navy">{item.p}</span>
-                      <ChevronDown size={18} className={`shrink-0 text-gold transition-transform ${expandida ? 'rotate-180' : ''}`} />
+                      <span className="text-sm font-extrabold text-navy sm:text-base">{item.pregunta}</span>
+                      <ChevronDown size={19} className={'shrink-0 text-navy-royal transition-transform ' + (activa ? 'rotate-180' : '')} />
                     </button>
-                    {expandida ? <p className="px-5 pb-5 text-sm leading-6 text-slate-500">{item.r}</p> : null}
+                    {activa ? <p className="px-5 pb-5 pr-12 text-sm leading-7 text-slate-600 sm:px-6">{item.respuesta}</p> : null}
                   </div>
                 );
               })}
             </div>
-          </Seccion>
-        </div>
+          </div>
+        </section>
 
-        <section className="px-4 pb-16 sm:px-6">
-          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-navy px-6 py-12 text-center text-white shadow-lift sm:px-12">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.3),transparent_45%)]" />
-            <div className="relative">
-              <h2 className="font-display text-3xl font-extrabold sm:text-4xl">Tu futuro técnico empieza con una decisión</h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-white/75 sm:text-base">
-                Gratis, en línea y en minutos. Ten a la mano tu DNI y tu número de celular.
+        <section className="px-4 py-16 sm:px-6">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[30px] bg-navy px-6 py-12 text-center text-white shadow-lift sm:px-12 sm:py-16">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(217,173,101,0.22),transparent_38%)]" />
+            <div className="relative mx-auto max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E6C384]">
+                <GraduationCap size={14} /> Centro de Nivelación Académica
+              </span>
+              <h2 className="mt-5 text-3xl font-extrabold leading-tight sm:text-4xl">Da el siguiente paso en tu formación.</h2>
+              <p className="mt-4 text-sm leading-7 text-white/75 sm:text-base">
+                Consulta los programas disponibles y completa tu ficha desde cualquier dispositivo.
               </p>
-              <Link to="/inscripcion" className="btn-gold mt-7 !py-3 !px-7 text-base">
-                Matricularme ahora <ArrowRight size={17} />
+              <Link to="/inscripcion" className="btn-gold mt-7 !px-7 !py-3.5">
+                Iniciar inscripción <ArrowRight size={17} />
               </Link>
             </div>
           </div>
@@ -407,31 +517,42 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-line bg-white px-4 py-10 sm:px-6">
-        <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-3">
+        <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-[1.3fr_1fr_0.8fr]">
           <div>
-            <p className="font-display text-sm font-extrabold uppercase text-navy">IESTP Andrés Avelino Cáceres Dorregaray</p>
-            <p className="mt-1 text-xs text-slate-500">Centro de Nivelación Académica</p>
+            <div className="flex items-center gap-3">
+              <img src="/images/logo-institucion.png" alt="Logotipo institucional" className="h-12 w-auto" />
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wide text-navy">IESTP Andrés Avelino Cáceres Dorregaray</p>
+                <p className="mt-1 text-xs font-semibold text-navy-royal">Centro de Nivelación Académica</p>
+              </div>
+            </div>
+            <p className="mt-4 max-w-md text-xs leading-6 text-slate-500">
+              Portal de información y registro de postulantes del Centro de Nivelación Académica.
+            </p>
           </div>
-          <div className="space-y-2 text-sm text-slate-600">
-            {DIRECCION ? (
-              <p className="flex items-start gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-gold" /> {DIRECCION}</p>
-            ) : null}
+          <div className="space-y-3 text-sm text-slate-600">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-navy">Contacto institucional</p>
+            {DIRECCION ? <p className="flex items-start gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-navy-royal" />{DIRECCION}</p> : null}
             {WHATSAPP ? (
-              <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold text-emerald-600 hover:underline">
-                <WhatsAppIcon size={16} /> Escríbenos por WhatsApp
+              <a href={'https://wa.me/' + WHATSAPP} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-bold text-emerald-700 hover:underline">
+                <WhatsAppIcon size={16} /> Canal de WhatsApp
               </a>
             ) : null}
+            {!DIRECCION && !WHATSAPP ? <p>Solicita información a través de secretaría.</p> : null}
           </div>
-          <div className="flex flex-col gap-2 text-sm sm:items-end">
-            <Link to="/inscripcion" className="font-semibold text-navy hover:text-gold">Matricularme</Link>
-            <Link to="/login" className="inline-flex items-center gap-1.5 text-slate-500 hover:text-navy"><Lock size={14} /> Acceso administrativo</Link>
+          <div className="flex flex-col gap-3 text-sm sm:items-start">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-navy">Accesos</p>
+            <Link to="/inscripcion" className="font-bold text-navy hover:text-navy-royal">Formulario de inscripción</Link>
+            <Link to="/login" className="inline-flex items-center gap-2 text-slate-500 hover:text-navy"><LockKeyhole size={15} /> Personal autorizado</Link>
           </div>
         </div>
-        <p className="mx-auto mt-8 max-w-7xl border-t border-line pt-6 text-xs text-slate-400">© {ANIO} IESTP Andrés Avelino Cáceres Dorregaray. Todos los derechos reservados.</p>
+        <p className="mx-auto mt-8 max-w-7xl border-t border-line pt-6 text-xs text-slate-400">
+          © {ANIO} IESTP “Andrés Avelino Cáceres Dorregaray”. Todos los derechos reservados.
+        </p>
       </footer>
 
       <AnimatePresence>
-        {seleccionado ? <ModalPrograma programa={seleccionado} onCerrar={cerrarModal} /> : null}
+        {programaSeleccionado ? <ModalPrograma programa={programaSeleccionado} onCerrar={cerrarPrograma} /> : null}
       </AnimatePresence>
     </div>
   );
