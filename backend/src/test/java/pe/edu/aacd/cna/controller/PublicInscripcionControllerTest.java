@@ -121,6 +121,8 @@ class PublicInscripcionControllerTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.codigo").value("CNA-000008"));
+                .andExpect(jsonPath("$.codigo").value("CNA-000008"))
+                .andExpect(jsonPath("$.estadoAcademico").value("PENDIENTE"))
+                .andExpect(jsonPath("$.fechaCulminacion").doesNotExist());
     }
 }
