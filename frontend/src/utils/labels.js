@@ -10,9 +10,9 @@ export const ESTADO_LABEL = {
 };
 
 export const ESTADO_CHART = {
-  REGISTRADA: '#0EA5E9',
-  VERIFICADA: '#10B981',
-  ANULADA: '#EF4444',
+  REGISTRADA: '#287C83',
+  VERIFICADA: '#4C956C',
+  ANULADA: '#B85C5C',
 };
 
 export const ROL_BADGE = {
