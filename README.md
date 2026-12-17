@@ -2,8 +2,6 @@
 
 Aplicación web para inscribir postulantes al Centro de Nivelación Académica del IESTP "Andrés Avelino Cáceres Dorregaray". La ficha pública consulta la identidad por DNI y el panel administrativo gestiona inscripciones, programas, convocatorias y usuarios según el rol.
 
-**Aplicación desplegada:** <https://app-cna-c5e477.azurewebsites.net>
-
 ## Stack tecnológico
 
 - **Frontend:** React 18 y Vite, en JavaScript, con Tailwind CSS.
