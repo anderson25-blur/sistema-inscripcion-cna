@@ -29,8 +29,9 @@ import pe.edu.aacd.cna.exception.ExportException;
 public class ExcelReporteStrategy implements ReporteExportStrategy {
 
     private static final String[] COLUMNAS = {
-            "Código", "Fecha", "Estado", "DNI", "Nombres", "Apellidos",
-            "Celular", "Colegio", "Programa de estudio", "Convocatoria"
+            "Código", "Fecha de registro", "Estado de inscripción", "Estado académico",
+            "DNI", "Nombres", "Apellidos", "Celular", "Colegio de procedencia",
+            "Programa de estudio", "Convocatoria", "Fecha de culminación", "Código de certificado"
     };
 
     @Override
@@ -65,14 +66,15 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
             for (InscripcionResponse fila : filas) {
                 Row row = sheet.createRow(rowIndex++);
                 String[] valores = {
-                        fila.codigo(), fila.fecha(), fila.estado(), fila.dni(), fila.nombres(),
-                        fila.apellidos(), fila.celular(), fila.colegio(), fila.programa(), fila.convocatoria()
+                        fila.codigo(), fila.fecha(), fila.estado(), fila.estadoAcademico(), fila.dni(),
+                        fila.nombres(), fila.apellidos(), fila.celular(), fila.colegio(), fila.programa(),
+                        fila.convocatoria(), fila.fechaCulminacion(), fila.codigoCertificado()
                 };
                 for (int i = 0; i < valores.length; i++) {
                     row.createCell(i).setCellValue(valores[i] == null ? "" : valores[i]);
                 }
             }
-            int[] anchos = {16, 20, 16, 14, 28, 28, 14, 36, 32, 20};
+            int[] anchos = {18, 20, 20, 20, 14, 26, 26, 15, 34, 32, 20, 20, 24};
             for (int i = 0; i < anchos.length; i++) {
                 sheet.setColumnWidth(i, anchos[i] * 256);
             }
@@ -91,7 +93,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
         CellStyle title = workbook.createCellStyle();
         title.setFont(titleFont);
         if (title instanceof XSSFCellStyle xssf) {
-            xssf.setFillForegroundColor(new XSSFColor(new byte[] {(byte) 11, (byte) 31, (byte) 58}, null));
+            xssf.setFillForegroundColor(new XSSFColor(new byte[] {(byte) 21, (byte) 54, (byte) 74}, null));
             xssf.setFillPattern(org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND);
         }
         Row row = sheet.createRow(1);
@@ -114,7 +116,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
         CellStyle style = workbook.createCellStyle();
         style.setFont(font);
         if (style instanceof XSSFCellStyle xssf) {
-            xssf.setFillForegroundColor(new XSSFColor(new byte[] {(byte) 18, (byte) 45, (byte) 84}, null));
+            xssf.setFillForegroundColor(new XSSFColor(new byte[] {(byte) 29, (byte) 80, (byte) 101}, null));
             xssf.setFillPattern(org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND);
         }
         return style;
