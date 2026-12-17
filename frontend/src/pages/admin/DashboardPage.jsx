@@ -60,16 +60,16 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Resumen general"
-        title="Dashboard"
-        description="Indicadores de la convocatoria y distribución de postulantes."
+        eyebrow="Gestión institucional"
+        title="Resumen académico"
+        description="Vista general de postulantes registrados, programas disponibles y actividad de la convocatoria."
         actions={<Link to="/admin/inscripciones" className="btn-primary">Ver inscripciones <ArrowRight size={16} /></Link>}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total Inscritos" value={data.total} hint="Todas las convocatorias" icon={Users} tone="navy" loading={loading} />
-        <StatCard label="Inscritos Hoy" value={data.inscritosHoy} hint="Registros del día (hora de Lima)" icon={CalendarCheck2} tone="emerald" delay={0.05} loading={loading} />
-        <StatCard label="Programas Activos" value={data.programasActivos} hint="Disponibles en la ficha pública" icon={GraduationCap} tone="royal" delay={0.1} loading={loading} />
+        <StatCard label="Postulantes registrados" value={data.total} hint="Todas las convocatorias" icon={Users} tone="navy" loading={loading} />
+        <StatCard label="Nuevos registros hoy" value={data.inscritosHoy} hint="Fichas recibidas hoy (hora de Lima)" icon={CalendarCheck2} tone="emerald" delay={0.05} loading={loading} />
+        <StatCard label="Programas publicados" value={data.programasActivos} hint="Disponibles para inscripción" icon={GraduationCap} tone="royal" delay={0.1} loading={loading} />
         <StatCard
           label="Convocatoria Vigente"
           value={data.convocatoriaVigente || 'Sin convocatoria'}
@@ -96,14 +96,14 @@ export default function DashboardPage() {
                 <BarChart data={data.porPrograma} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="barNavy" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#1D4ED8" />
-                      <stop offset="100%" stopColor="#0B1F3A" />
+                      <stop offset="0%" stopColor="#287C83" />
+                      <stop offset="100%" stopColor="#15364A" />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="4 4" stroke="#E2E8F0" vertical={false} />
-                  <XAxis dataKey="programa" tickFormatter={abreviar} tick={{ fontSize: 11, fill: '#64748B' }} interval={0} angle={-15} height={60} textAnchor="end" axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="4 4" stroke="#DCE7E3" vertical={false} />
+                  <XAxis dataKey="programa" tickFormatter={abreviar} tick={{ fontSize: 11, fill: '#60747E' }} interval={0} angle={-15} height={60} textAnchor="end" axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(29,78,216,0.06)' }} />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(40,124,131,0.07)' }} />
                   <Bar dataKey="total" fill="url(#barNavy)" radius={[10, 10, 0, 0]} maxBarSize={56} />
                 </BarChart>
               </ResponsiveContainer>
