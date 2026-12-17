@@ -30,13 +30,13 @@ import pe.edu.aacd.cna.exception.ExportException;
 @Component
 public class PdfReporteStrategy implements ReporteExportStrategy {
 
-    private static final Color NAVY = new Color(11, 31, 58);
-    private static final Color GOLD = new Color(217, 119, 6);
-    private static final Color GOLD_SOFT = new Color(245, 158, 11);
-    private static final Color ZEBRA = new Color(241, 245, 249);
-    private static final Color BORDER = new Color(226, 232, 240);
-    private static final Color TEXT = new Color(30, 41, 59);
-    private static final Color MUTED = new Color(100, 116, 139);
+    private static final Color NAVY = new Color(21, 54, 74);
+    private static final Color GOLD = new Color(185, 133, 59);
+    private static final Color GOLD_SOFT = new Color(217, 173, 101);
+    private static final Color ZEBRA = new Color(243, 247, 246);
+    private static final Color BORDER = new Color(220, 231, 227);
+    private static final Color TEXT = new Color(55, 69, 77);
+    private static final Color MUTED = new Color(96, 116, 126);
     private static final DateTimeFormatter EMISION = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private static final Font TITLE = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, Color.WHITE);
@@ -48,8 +48,9 @@ public class PdfReporteStrategy implements ReporteExportStrategy {
     private static final Font FOOTER = FontFactory.getFont(FontFactory.HELVETICA, 7.5f, MUTED);
 
     private static final List<String> COLUMNAS = List.of(
-            "Código", "Fecha", "Estado", "DNI", "Nombres", "Apellidos",
-            "Celular", "Colegio", "Programa", "Convocatoria"
+            "Código", "Fecha", "Estado inscripción", "Estado académico", "DNI",
+            "Nombres", "Apellidos", "Celular", "Colegio", "Programa",
+            "Convocatoria", "Fecha culminación", "Código certificado"
     );
 
     @Override
@@ -76,7 +77,10 @@ public class PdfReporteStrategy implements ReporteExportStrategy {
             document.open();
             agregarCabecera(document, metadata);
 
-            PdfPTable table = new PdfPTable(new float[] {1.3f, 1.5f, 1.45f, 1.1f, 1.8f, 1.8f, 1.15f, 2.0f, 2.1f, 1.3f});
+            PdfPTable table = new PdfPTable(new float[] {
+                    1.35f, 1.45f, 1.35f, 1.45f, 1.0f, 1.55f, 1.55f,
+                    1.05f, 1.75f, 1.85f, 1.25f, 1.3f, 1.65f
+            });
             table.setWidthPercentage(100);
             table.setSpacingBefore(8);
             table.setHeaderRows(1);
@@ -95,8 +99,10 @@ public class PdfReporteStrategy implements ReporteExportStrategy {
                 InscripcionResponse fila = filas.get(i);
                 Color fondo = i % 2 == 1 ? ZEBRA : Color.WHITE;
                 for (String valor : List.of(
-                        fila.codigo(), fila.fecha(), fila.estado(), fila.dni(), fila.nombres(),
-                        fila.apellidos(), fila.celular(), fila.colegio(), fila.programa(), fila.convocatoria())) {
+                        fila.codigo(), fila.fecha(), fila.estado(), fila.estadoAcademico(), fila.dni(),
+                        fila.nombres(), fila.apellidos(), fila.celular(), fila.colegio(), fila.programa(),
+                        fila.convocatoria(), fila.fechaCulminacion() == null ? "" : fila.fechaCulminacion(),
+                        fila.codigoCertificado() == null ? "" : fila.codigoCertificado())) {
                     table.addCell(celda(valor, fondo));
                 }
             }
