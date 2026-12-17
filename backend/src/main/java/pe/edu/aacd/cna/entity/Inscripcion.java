@@ -1,5 +1,6 @@
 package pe.edu.aacd.cna.entity;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -12,8 +13,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import pe.edu.aacd.cna.entity.enums.EstadoAcademico;
 import pe.edu.aacd.cna.entity.enums.EstadoInscripcion;
 
 @Entity
@@ -36,6 +39,23 @@ public class Inscripcion {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EstadoInscripcion estado;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_academico", length = 20)
+    private EstadoAcademico estadoAcademico = EstadoAcademico.PENDIENTE;
+
+    @Column(name = "fecha_culminacion")
+    private LocalDate fechaCulminacion;
+
+    @Column(name = "codigo_certificado", unique = true, length = 40)
+    private String codigoCertificado;
+
+    @PrePersist
+    private void inicializarEstadoAcademico() {
+        if (estadoAcademico == null) {
+            estadoAcademico = EstadoAcademico.PENDIENTE;
+        }
+    }
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "postulante_id", nullable = false)
@@ -71,6 +91,30 @@ public class Inscripcion {
 
     public void setEstado(EstadoInscripcion estado) {
         this.estado = estado;
+    }
+
+    public EstadoAcademico getEstadoAcademico() {
+        return estadoAcademico;
+    }
+
+    public void setEstadoAcademico(EstadoAcademico estadoAcademico) {
+        this.estadoAcademico = estadoAcademico;
+    }
+
+    public LocalDate getFechaCulminacion() {
+        return fechaCulminacion;
+    }
+
+    public void setFechaCulminacion(LocalDate fechaCulminacion) {
+        this.fechaCulminacion = fechaCulminacion;
+    }
+
+    public String getCodigoCertificado() {
+        return codigoCertificado;
+    }
+
+    public void setCodigoCertificado(String codigoCertificado) {
+        this.codigoCertificado = codigoCertificado;
     }
 
     public Postulante getPostulante() {
