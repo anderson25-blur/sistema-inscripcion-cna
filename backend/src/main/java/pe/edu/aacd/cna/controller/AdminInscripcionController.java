@@ -104,6 +104,25 @@ public class AdminInscripcionController {
         return inscripcionAdminService.actualizar(id, request);
     }
 
+    @PatchMapping("/inscripciones/{id}/iniciar-programa")
+    public InscripcionResponse iniciarPrograma(@PathVariable Long id) {
+        return inscripcionAdminService.iniciarPrograma(id);
+    }
+
+    @PatchMapping("/inscripciones/{id}/culminar")
+    public InscripcionResponse culminar(@PathVariable Long id) {
+        return inscripcionAdminService.culminar(id);
+    }
+
+    @GetMapping("/inscripciones/{id}/certificado")
+    public ResponseEntity<byte[]> descargarCertificado(@PathVariable Long id) {
+        ArchivoExportado archivo = inscripcionAdminService.certificado(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + archivo.nombre() + "\"")
+                .contentType(MediaType.parseMediaType(archivo.contentType()))
+                .body(archivo.contenido());
+    }
+
     @PatchMapping("/inscripciones/{id}/anular")
     public InscripcionResponse anular(@PathVariable Long id) {
         return inscripcionAdminService.anular(id);
