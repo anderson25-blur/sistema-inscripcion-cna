@@ -40,6 +40,7 @@ const COLUMNAS = [
   { key: 'dni', label: 'DNI', sortable: true },
   { key: 'programa', label: 'Programa' },
   { key: 'estado', label: 'Estado de inscripción', sortable: true },
+  { key: 'estadoAcademico', label: 'Etapa académica' },
   { key: 'fecha', label: 'Fecha', sortable: true },
 ];
 
