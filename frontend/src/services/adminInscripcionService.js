@@ -31,20 +31,32 @@ export async function culminar(id) {
 }
 
 export async function descargarCertificado(id) {
-  const response = await apiClient.get(`/api/admin/inscripciones/${id}/certificado`, {
-    responseType: 'blob',
-  });
-  const disposition = response.headers['content-disposition'] || '';
-  const match = disposition.match(/filename="([^"]+)"/);
-  const filename = match?.[1] || 'certificado-academico.pdf';
-  const url = URL.createObjectURL(response.data);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  try {
+    const response = await apiClient.get(`/api/admin/inscripciones/${id}/certificado`, {
+      responseType: 'blob',
+    });
+    const disposition = response.headers['content-disposition'] || '';
+    const match = disposition.match(/filename="([^"]+)"/);
+    const filename = match?.[1] || 'certificado-academico.pdf';
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    if (error.response?.data instanceof Blob) {
+      const text = await error.response.data.text();
+      try {
+        error.response.data = JSON.parse(text);
+      } catch {
+        error.response.data = { message: 'No se pudo descargar el certificado académico.' };
+      }
+    }
+    throw error;
+  }
 }
 
 export async function anular(id) {
