@@ -104,7 +104,8 @@ class PublicInscripcionControllerTest {
         when(inscripcionPublicaService.registrar(any())).thenReturn(new InscripcionResponse(
                 8L, "CNA-000008", "14/12/2026 10:00", "REGISTRADA", "45678912",
                 "Ana Lucía", "Quispe Rojas", "I.E. Santa Isabel", "956412378",
-                3L, "Computación e Informática", 1L, "CNA 2026-I"
+                3L, "Computación e Informática", 1L, "CNA 2026-I",
+                "PENDIENTE", null, null
         ));
 
         mockMvc.perform(post("/api/public/inscripciones")
