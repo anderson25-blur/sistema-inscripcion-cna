@@ -39,7 +39,7 @@ function ChartTooltip({ active, payload, label }) {
   return (
     <div className="rounded-xl border border-line bg-white px-3 py-2 text-xs shadow-lift">
       <p className="font-semibold text-navy">{label || item.payload.nombre}</p>
-      <p className="font-mono text-slate-600 num">{item.value} inscrito(s)</p>
+      <p className="font-mono text-slate-600 num">{item.value} postulante(s)</p>
     </div>
   );
 }
