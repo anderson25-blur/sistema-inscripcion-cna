@@ -6,8 +6,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  FileText,
   FilterX,
+  GraduationCap,
+  Award,
+  Download,
   Loader2,
   Pencil,
   Search,
@@ -16,7 +18,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmModal from '../../components/common/ConfirmModal';
-import ConstanciaModal from '../../components/common/ConstanciaModal';
 import EmptyState from '../../components/common/EmptyState';
 import { ExcelIcon, PdfIcon } from '../../components/common/Icons';
 import Modal from '../../components/common/Modal';
@@ -38,7 +39,7 @@ const COLUMNAS = [
   { key: 'apellidos', label: 'Postulante', sortable: true },
   { key: 'dni', label: 'DNI', sortable: true },
   { key: 'programa', label: 'Programa' },
-  { key: 'estado', label: 'Estado', sortable: true },
+  { key: 'estado', label: 'Estado de inscripción', sortable: true },
   { key: 'fecha', label: 'Fecha', sortable: true },
 ];
 
@@ -57,7 +58,6 @@ export default function InscripcionesPage() {
   const [programas, setProgramas] = useState([]);
   const [convocatorias, setConvocatorias] = useState([]);
   const [detalle, setDetalle] = useState(null);
-  const [constancia, setConstancia] = useState(null);
   const [editar, setEditar] = useState(null);
   const [form, setForm] = useState(VACIO);
   const [confirmar, setConfirmar] = useState(null);
@@ -148,14 +148,34 @@ export default function InscripcionesPage() {
       if (confirmar.tipo === 'anular') {
         await api.anular(confirmar.item.id);
         toast.success(`Inscripción ${confirmar.item.codigo} anulada.`);
-      } else {
+      } else if (confirmar.tipo === 'eliminar') {
         await api.eliminar(confirmar.item.id);
         toast.success(`Inscripción ${confirmar.item.codigo} eliminada.`);
+      } else if (confirmar.tipo === 'iniciar') {
+        const actualizada = await api.iniciarPrograma(confirmar.item.id);
+        setDetalle(actualizada);
+        toast.success('El programa ahora figura En curso.');
+      } else if (confirmar.tipo === 'culminar') {
+        const actualizada = await api.culminar(confirmar.item.id);
+        setDetalle(actualizada);
+        toast.success('Culminación registrada. El certificado ya está habilitado.');
       }
       setConfirmar(null);
       cargar();
     } catch (error) {
       toast.error(errorMessage(error, 'No se pudo completar la acción.'));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function descargarCertificado(item) {
+    setOcupado(true);
+    try {
+      await api.descargarCertificado(item.id);
+      toast.success('Certificado académico descargado.');
+    } catch (error) {
+      toast.error(errorMessage(error, 'No se pudo descargar el certificado académico.'));
     } finally {
       setOcupado(false);
     }
@@ -256,6 +276,7 @@ export default function InscripcionesPage() {
                     <td className="px-4 py-3"><div className="skeleton h-4 w-20" /></td>
                     <td className="px-4 py-3"><div className="skeleton h-4 w-36" /></td>
                     <td className="px-4 py-3"><div className="skeleton h-6 w-20 rounded-full" /></td>
+                    <td className="px-4 py-3"><div className="skeleton h-6 w-24 rounded-full" /></td>
                     <td className="px-4 py-3"><div className="skeleton h-4 w-28" /></td>
                     <td className="px-4 py-3"><div className="skeleton ml-auto h-8 w-24" /></td>
                   </tr>
@@ -277,18 +298,19 @@ export default function InscripcionesPage() {
                   <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-700 num">{item.dni}</td>
                   <td className="max-w-[170px] truncate px-4 py-3 text-slate-600 xl:max-w-[240px]" title={item.programa}>{item.programa}</td>
                   <td className="px-4 py-3"><StatusBadge value={item.estado} /></td>
+                  <td className="px-4 py-3"><StatusBadge value={item.estadoAcademico || 'PENDIENTE'} /></td>
                   <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-500 num">{item.fecha}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-0.5">
                       <Tooltip label="Ver detalle">
                         <button type="button" className="icon-btn" aria-label="Ver detalle" onClick={() => setDetalle(item)}><Eye size={17} /></button>
                       </Tooltip>
-                      {permisos.canEdit && item.estado !== 'ANULADA' ? (
+                      {permisos.canEdit && item.estado !== 'ANULADA' && item.estadoAcademico !== 'CULMINADO' ? (
                         <Tooltip label="Editar">
                           <button type="button" className="icon-btn hover:!text-navy-royal" aria-label="Editar" onClick={() => abrirEdicion(item)}><Pencil size={16} /></button>
                         </Tooltip>
                       ) : null}
-                      {permisos.canAnular && item.estado !== 'ANULADA' ? (
+                      {permisos.canAnular && item.estado !== 'ANULADA' && item.estadoAcademico !== 'CULMINADO' ? (
                         <Tooltip label="Anular">
                           <button type="button" className="icon-btn hover:!bg-amber-50 hover:!text-amber-600" aria-label="Anular" onClick={() => setConfirmar({ tipo: 'anular', item })}><Ban size={16} /></button>
                         </Tooltip>
@@ -303,7 +325,7 @@ export default function InscripcionesPage() {
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={7}>
+                  <td colSpan={8}>
                     <EmptyState
                       title={hayFiltros ? 'Sin coincidencias' : 'Aún no hay inscripciones'}
                       message={hayFiltros ? 'Ninguna ficha coincide con los filtros aplicados. Prueba con otros criterios.' : 'Cuando los postulantes se registren, sus fichas aparecerán aquí.'}
@@ -336,9 +358,23 @@ export default function InscripcionesPage() {
         size="lg"
         footer={detalle ? (
           <>
-            <button type="button" className="btn-ghost" onClick={() => { setConstancia(detalle); setDetalle(null); }}><FileText size={16} /> Ver constancia</button>
-            {permisos.canEdit && detalle.estado !== 'ANULADA' ? (
-              <button type="button" className="btn-primary" onClick={() => abrirEdicion(detalle)}><Pencil size={16} /> Editar</button>
+            {permisos.canCertify && detalle.estado === 'VERIFICADA' && (detalle.estadoAcademico || 'PENDIENTE') === 'PENDIENTE' ? (
+              <button type="button" className="btn-primary" onClick={() => setConfirmar({ tipo: 'iniciar', item: detalle })}>
+                <GraduationCap size={16} /> Iniciar programa
+              </button>
+            ) : null}
+            {permisos.canCertify && detalle.estado === 'VERIFICADA' && detalle.estadoAcademico === 'EN_CURSO' ? (
+              <button type="button" className="btn-gold" onClick={() => setConfirmar({ tipo: 'culminar', item: detalle })}>
+                <Award size={16} /> Registrar culminación
+              </button>
+            ) : null}
+            {permisos.canCertify && detalle.estadoAcademico === 'CULMINADO' ? (
+              <button type="button" className="btn-primary" onClick={() => descargarCertificado(detalle)} disabled={ocupado}>
+                <Download size={16} /> Descargar certificado
+              </button>
+            ) : null}
+            {permisos.canEdit && detalle.estado !== 'ANULADA' && detalle.estadoAcademico !== 'CULMINADO' ? (
+              <button type="button" className="btn-ghost" onClick={() => abrirEdicion(detalle)}><Pencil size={16} /> Editar ficha</button>
             ) : null}
           </>
         ) : null}
@@ -357,9 +393,12 @@ export default function InscripcionesPage() {
             </div>
             <dl className="mt-5 grid gap-3 sm:grid-cols-2">
               <Dato label="Celular" value={`+51 ${detalle.celular}`} mono />
+              <Dato label="Estado académico" value={detalle.estadoAcademico || 'PENDIENTE'} />
               <Dato label="Convocatoria" value={detalle.convocatoria} />
               <Dato label="Colegio de procedencia" value={detalle.colegio} wide />
               <Dato label="Programa de estudio" value={detalle.programa} wide />
+              <Dato label="Fecha de culminación" value={detalle.fechaCulminacion || 'Pendiente'} />
+              <Dato label="Código de certificado" value={detalle.codigoCertificado || 'No emitido'} mono />
             </dl>
           </div>
         ) : null}
@@ -409,17 +448,31 @@ export default function InscripcionesPage() {
         </form>
       </Modal>
 
-      <ConstanciaModal open={Boolean(constancia)} inscripcion={constancia} onClose={() => setConstancia(null)} onNueva={() => setConstancia(null)} />
-
       <ConfirmModal
         open={Boolean(confirmar)}
-        danger={confirmar?.tipo === 'eliminar'}
+        danger={confirmar?.tipo === 'eliminar' || confirmar?.tipo === 'anular'}
         loading={ocupado}
-        title={confirmar?.tipo === 'eliminar' ? 'Eliminar inscripción' : 'Anular inscripción'}
-        message={confirmar?.tipo === 'eliminar'
-          ? `Se eliminará de forma permanente la ficha ${confirmar?.item.codigo} de ${confirmar?.item.apellidos}, ${confirmar?.item.nombres}. Esta acción no se puede deshacer.`
-          : `La ficha ${confirmar?.item.codigo} pasará a estado Anulada y ya no podrá editarse.`}
-        confirmLabel={confirmar?.tipo === 'eliminar' ? 'Eliminar' : 'Anular'}
+        title={
+          confirmar?.tipo === 'eliminar' ? 'Eliminar inscripción'
+            : confirmar?.tipo === 'anular' ? 'Anular inscripción'
+              : confirmar?.tipo === 'iniciar' ? 'Registrar inicio del programa'
+                : 'Confirmar culminación del programa'
+        }
+        message={
+          confirmar?.tipo === 'eliminar'
+            ? `Se eliminará de forma permanente la ficha ${confirmar?.item.codigo} de ${confirmar?.item.apellidos}, ${confirmar?.item.nombres}. Esta acción no se puede deshacer.`
+            : confirmar?.tipo === 'anular'
+              ? `La ficha ${confirmar?.item.codigo} pasará a estado Anulada y ya no podrá editarse.`
+              : confirmar?.tipo === 'iniciar'
+                ? `La inscripción ${confirmar?.item.codigo} está verificada. La etapa académica cambiará a “En curso”.`
+                : `Confirma que ${confirmar?.item.apellidos}, ${confirmar?.item.nombres} culminó satisfactoriamente el programa. Esta validación habilitará la emisión del certificado académico.`
+        }
+        confirmLabel={
+          confirmar?.tipo === 'eliminar' ? 'Eliminar'
+            : confirmar?.tipo === 'anular' ? 'Anular'
+              : confirmar?.tipo === 'iniciar' ? 'Iniciar programa'
+                : 'Confirmar culminación'
+        }
         onClose={() => setConfirmar(null)}
         onConfirm={ejecutarConfirmacion}
       />
