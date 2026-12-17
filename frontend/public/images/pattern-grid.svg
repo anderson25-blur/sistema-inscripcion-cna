@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-  <path d="M48 0H0v48" fill="none" stroke="#0B1F3A" stroke-opacity="0.06"/>
-  <circle cx="0" cy="0" r="1.5" fill="#D97706" fill-opacity="0.18"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="none"/><g fill="none" stroke="#287C83" stroke-opacity=".10" stroke-width="1.2"><path d="M0 30H120M30 0V120"/><path d="M60 0V120M0 60H120"/><circle cx="30" cy="30" r="3"/><circle cx="90" cy="90" r="3"/></g><g fill="#B9853B" fill-opacity=".11"><circle cx="90" cy="30" r="2"/><circle cx="30" cy="90" r="2"/></g></svg>
