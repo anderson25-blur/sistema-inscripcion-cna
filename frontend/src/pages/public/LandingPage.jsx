@@ -10,7 +10,7 @@ import { listarProgramas, obtenerConvocatoria } from '../../services/publicInscr
 import { WhatsAppIcon } from '../../components/common/Icons';
 import { urlVideoPara } from '../../config/videosProgramas';
 
-const WHATSAPP = (import.meta.env.VITE_WHATSAPP_NUMERO || '').replace(/\\D/g, '');
+const WHATSAPP = (import.meta.env.VITE_WHATSAPP_NUMERO || '').replace(/\D/g, '');
 const DIRECCION = import.meta.env.VITE_DIRECCION_INSTITUTO || '';
 const ANIO = new Date().getFullYear();
 
