@@ -102,8 +102,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private void sembrarUsuarios() {
         crearUsuario("admin", "AdminCna2026*", RolUsuario.ROLE_ADMIN);
-        crearUsuario("operador", "OperadorCna2026*", RolUsuario.ROLE_OPERADOR);
-        crearUsuario("consulta", "ConsultaCna2026*", RolUsuario.ROLE_CONSULTA);
+
     }
 
     private void crearUsuario(String username, String rawPassword, RolUsuario rol) {
