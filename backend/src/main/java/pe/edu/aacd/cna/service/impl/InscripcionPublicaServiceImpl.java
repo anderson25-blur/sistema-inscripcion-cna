@@ -15,6 +15,7 @@ import pe.edu.aacd.cna.entity.Convocatoria;
 import pe.edu.aacd.cna.entity.Inscripcion;
 import pe.edu.aacd.cna.entity.Postulante;
 import pe.edu.aacd.cna.entity.ProgramaEstudio;
+import pe.edu.aacd.cna.entity.enums.EstadoAcademico;
 import pe.edu.aacd.cna.entity.enums.EstadoConvocatoria;
 import pe.edu.aacd.cna.entity.enums.EstadoInscripcion;
 import pe.edu.aacd.cna.exception.BusinessRuleException;
@@ -87,6 +88,7 @@ public class InscripcionPublicaServiceImpl implements InscripcionPublicaService 
         Inscripcion inscripcion = new Inscripcion();
         inscripcion.setFecha(LocalDateTime.now());
         inscripcion.setEstado(EstadoInscripcion.REGISTRADA);
+        inscripcion.setEstadoAcademico(EstadoAcademico.PENDIENTE);
         inscripcion.setPostulante(postulante);
         inscripcion.setPrograma(programa);
         inscripcion.setConvocatoria(convocatoria);
