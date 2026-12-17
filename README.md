@@ -4,7 +4,7 @@ Instituto de Educación Superior Tecnológico Público “Andrés Avelino Cácer
 1. Descripción general del proyecto
 El proyecto consiste en desarrollar una plataforma web para automatizar el proceso de inscripción, registro y administración de aspirantes al Centro de Nivelación Académica (CNA) del IESTP “Andrés Avelino Cáceres Dorregaray”.
 
-El sistema permitirá que los postulantes realicen su registro mediante un formulario digital, validando previamente sus datos personales a través del número de DNI y un servicio externo de consulta de identidad.
+El sistema permitirá que los postulantes realicen su registro mediante un formulario digital, validando previamente sus datos personales a través del número de DNI y un servicio externo de consulta de identidad. Al finalizar, el postulante recibirá un código de registro; esta confirmación no constituye un certificado académico ni acredita la culminación del programa.
 
 Asimismo, contará con un módulo administrativo desde el cual el personal autorizado podrá supervisar las inscripciones, administrar las carreras o programas académicos, gestionar convocatorias y controlar los accesos de los usuarios.
 
@@ -62,7 +62,22 @@ Búsqueda dinámica de instituciones educativas de procedencia.
 
 Registro y almacenamiento de información en MySQL.
 
-4.2. Módulo administrativo
+4.2. Seguimiento académico y certificación
+Cada ficha mantiene dos estados independientes:
+
+- Estado de inscripción: REGISTRADA, VERIFICADA o ANULADA.
+- Estado académico: PENDIENTE, EN_CURSO o CULMINADO.
+
+El registro público inicia siempre con el estado académico PENDIENTE. El personal administrador puede iniciar el programa cuando la inscripción se encuentre VERIFICADA. Después de verificar la culminación, el administrador registra la etapa CULMINADO y el sistema asigna un código único de certificado.
+
+La descarga del certificado académico se habilita exclusivamente después de la culminación validada. El backend vuelve a verificar esta condición y restringe las operaciones de inicio, culminación y emisión al rol ADMIN.
+
+Endpoints administrativos del proceso académico:
+- PATCH /api/admin/inscripciones/{id}/iniciar-programa
+- PATCH /api/admin/inscripciones/{id}/culminar
+- GET /api/admin/inscripciones/{id}/certificado
+
+4.3. Módulo administrativo
 Visualización y administración de postulantes inscritos.
 
 Gestión de programas académicos.
@@ -75,7 +90,7 @@ Consulta de información estadística.
 
 Generación de reportes en Excel y PDF.
 
-4.3. Administración de permisos
+4.4. Administración de permisos
 El acceso a las funcionalidades estará condicionado por el perfil asignado a cada usuario.
 
 Rol Permisos
