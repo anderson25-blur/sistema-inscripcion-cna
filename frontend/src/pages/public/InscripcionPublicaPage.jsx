@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import ColegioAutocomplete from '../../components/common/ColegioAutocomplete';
 import CanalesAtencion from '../../components/public/CanalesAtencion';
 import { AnimatePresence, motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import {
   AlertCircle,
   ArrowRight,
@@ -24,7 +23,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import ConstanciaModal from '../../components/common/ConstanciaModal';
 import { VerifiedSeal, WhatsAppIcon } from '../../components/common/Icons';
 import { errorMessage } from '../../services/apiClient';
 import * as publicApi from '../../services/publicInscripcionService';
@@ -35,7 +33,7 @@ import { fechaCorta } from '../../utils/format';
 const BENEFICIOS = [
   { icon: Zap, titulo: 'Registro en minutos', texto: 'Sin papeleo ni colas: todo desde tu celular.' },
   { icon: ShieldCheck, titulo: 'Identidad validada', texto: 'Tus nombres se recuperan desde RENIEC.' },
-  { icon: FileCheck2, titulo: 'Constancia inmediata', texto: 'Recibe tu código y imprímelo al instante.' },
+  { icon: FileCheck2, titulo: 'Código de registro', texto: 'Conserva el código que identifica tu inscripción.' },
 ];
 
 const PASOS = [
@@ -46,13 +44,6 @@ const PASOS = [
 
 const inicial = { dni: '', nombres: '', apellidos: '', colegio: '', celular: '', programaId: '' };
 
-function lanzarConfetti() {
-  const colors = ['#D97706', '#F59E0B', '#1D4ED8', '#0B1F3A', '#FEF3C7'];
-  confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors });
-  setTimeout(() => confetti({ particleCount: 60, angle: 60, spread: 60, origin: { x: 0 }, colors }), 200);
-  setTimeout(() => confetti({ particleCount: 60, angle: 120, spread: 60, origin: { x: 1 }, colors }), 350);
-}
-
 export default function InscripcionPublicaPage() {
   const [form, setForm] = useState(inicial);
   const [programas, setProgramas] = useState([]);
@@ -62,7 +53,7 @@ export default function InscripcionPublicaPage() {
   const [verificado, setVerificado] = useState(false);
   const [mensajeIdentidad, setMensajeIdentidad] = useState('');
   const [enviando, setEnviando] = useState(false);
-  const [constancia, setConstancia] = useState(null);
+  const [registro, setRegistro] = useState(null);
   const dniRef = useRef(null);
 
   useEffect(() => {
@@ -121,7 +112,7 @@ export default function InscripcionPublicaPage() {
   }
 
   function nuevaInscripcion() {
-    setConstancia(null);
+    setRegistro(null);
     setForm(inicial);
     setConsulta('idle');
     setTimeout(() => dniRef.current?.focus(), 150);
@@ -137,9 +128,8 @@ export default function InscripcionPublicaPage() {
     setEnviando(true);
     try {
       const creada = await publicApi.registrar({ ...form, programaId: Number(form.programaId) });
-      setConstancia(creada);
-      lanzarConfetti();
-      toast.success(`Inscripción ${creada.codigo} registrada.`);
+      setRegistro(creada);
+      toast.success('Inscripción registrada. Tu código es ' + creada.codigo + '.');
     } catch (error) {
       toast.error(errorMessage(error, 'No se pudo registrar la inscripción.'));
     } finally {
@@ -195,7 +185,7 @@ export default function InscripcionPublicaPage() {
                 Centro de Nivelación <span className="text-gold-soft">Académica</span>
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-6 text-white/75">
-                Regístrate como postulante a los programas de estudio del instituto. Valida tu DNI, elige tu carrera y obtén tu constancia digital.
+                Completa tu ficha de inscripción al Centro de Nivelación Académica. Valida tus datos, selecciona un programa y conserva tu código de registro.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
@@ -282,7 +272,7 @@ export default function InscripcionPublicaPage() {
             <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-navy via-navy-royal to-gold" />
             <div className="mb-6">
               <p className="eyebrow">Ficha de inscripción</p>
-              <h2 className="font-display text-2xl font-bold text-navy">Datos del postulante</h2>
+              <h2 className="font-display text-2xl font-bold text-navy">Ficha del postulante</h2>
               <p className="mt-1 text-sm text-slate-500">Todos los campos son obligatorios.</p>
             </div>
 
@@ -413,7 +403,7 @@ export default function InscripcionPublicaPage() {
               {!enviando ? <ArrowRight size={18} /> : null}
             </motion.button>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-slate-400">
-              <ShieldCheck size={13} /> Tus datos se usan solo para el proceso de admisión del CNA.
+              <ShieldCheck size={13} /> El código recibido confirma tu registro; no es un certificado académico.
             </p>
           </motion.form>
         </section>
@@ -423,7 +413,50 @@ export default function InscripcionPublicaPage() {
         © {new Date().getFullYear()} IESTP &quot;Andrés Avelino Cáceres Dorregaray&quot; · Centro de Nivelación Académica
       </footer>
 
-      <ConstanciaModal open={Boolean(constancia)} inscripcion={constancia} onClose={nuevaInscripcion} onNueva={nuevaInscripcion} />
+      <AnimatePresence>
+        {registro ? (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="registro-confirmado-titulo"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-navy-deep/75 p-4 backdrop-blur-sm"
+          >
+            <motion.section
+              initial={{ opacity: 0, y: 22, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12 }}
+              className="w-full max-w-lg rounded-3xl border border-line bg-white p-7 text-center shadow-lift sm:p-9"
+            >
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal">
+                <BadgeCheck size={32} />
+              </span>
+              <p className="eyebrow mt-5">Proceso completado</p>
+              <h2 id="registro-confirmado-titulo" className="mt-2 text-2xl font-extrabold text-navy">
+                Tu inscripción fue registrada
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-slate-500">
+                La ficha fue recibida por el sistema. Guarda el siguiente código para identificar tu registro ante el personal del CNA.
+              </p>
+              <div className="mt-6 rounded-2xl border border-[#D7E5DF] bg-[#F3F7F6] px-5 py-5">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Código de inscripción</span>
+                <strong className="mt-2 block font-mono text-2xl font-bold tracking-wider text-navy num">{registro.codigo}</strong>
+                <span className="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-royal ring-1 ring-line">
+                  Solicitud registrada
+                </span>
+              </div>
+              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left text-xs leading-6 text-amber-900">
+                Este código es un comprobante de registro. No es un certificado de estudios ni acredita la culminación del programa. El certificado académico solo podrá emitirse después de completar el programa y recibir la validación institucional correspondiente.
+              </div>
+              <button type="button" className="btn-primary mt-7 w-full !py-3.5" onClick={nuevaInscripcion}>
+                Entendido <ArrowRight size={17} />
+              </button>
+            </motion.section>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
