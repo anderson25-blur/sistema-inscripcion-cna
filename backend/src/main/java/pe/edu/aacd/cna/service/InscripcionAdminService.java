@@ -26,6 +26,12 @@ public interface InscripcionAdminService {
 
     InscripcionResponse actualizar(Long id, InscripcionUpdateRequest request);
 
+    InscripcionResponse iniciarPrograma(Long id);
+
+    InscripcionResponse culminar(Long id);
+
+    ArchivoExportado certificado(Long id);
+
     InscripcionResponse anular(Long id);
 
     void eliminar(Long id);
