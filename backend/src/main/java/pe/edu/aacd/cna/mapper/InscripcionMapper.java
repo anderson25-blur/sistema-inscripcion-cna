@@ -11,6 +11,7 @@ import pe.edu.aacd.cna.entity.Inscripcion;
 public class InscripcionMapper {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter FECHA_CULMINACION = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public InscripcionResponse toResponse(Inscripcion inscripcion) {
         return new InscripcionResponse(
@@ -26,7 +27,10 @@ public class InscripcionMapper {
                 inscripcion.getPrograma().getId(),
                 inscripcion.getPrograma().getNombre(),
                 inscripcion.getConvocatoria().getId(),
-                inscripcion.getConvocatoria().getNombre()
+                inscripcion.getConvocatoria().getNombre(),
+                inscripcion.getEstadoAcademico() == null ? "PENDIENTE" : inscripcion.getEstadoAcademico().name(),
+                inscripcion.getFechaCulminacion() == null ? null : inscripcion.getFechaCulminacion().format(FECHA_CULMINACION),
+                inscripcion.getCodigoCertificado()
         );
     }
 
