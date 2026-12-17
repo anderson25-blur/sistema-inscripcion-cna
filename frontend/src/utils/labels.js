@@ -2,6 +2,9 @@ export const ESTADO_LABEL = {
   REGISTRADA: 'Registrada',
   VERIFICADA: 'Verificada',
   ANULADA: 'Anulada',
+  PENDIENTE: 'Pendiente de inicio',
+  EN_CURSO: 'En curso',
+  CULMINADO: 'Programa culminado',
   ACTIVA: 'Activa',
   CERRADA: 'Cerrada',
 };
