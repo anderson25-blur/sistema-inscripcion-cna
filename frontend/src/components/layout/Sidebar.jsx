@@ -20,8 +20,8 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
         <InstitutionalLogo className="h-11 w-11 shrink-0 rounded-full bg-white p-0.5 ring-2 ring-gold/60" />
         {!collapsed ? (
           <div className="min-w-0">
-            <p className="font-display text-lg font-bold leading-tight tracking-wide">CNA <span className="text-gold-soft">2026</span></p>
-            <p className="truncate text-xs text-white/60">IESTP A. A. Cáceres Dorregaray</p>
+            <p className="font-display text-lg font-bold leading-tight tracking-wide">Gestión <span className="text-gold-soft">CNA</span></p>
+            <p className="truncate text-xs text-white/60">IESTP Andrés Avelino Cáceres Dorregaray</p>
           </div>
         ) : null}
         {onClose ? (
