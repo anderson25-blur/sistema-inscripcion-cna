@@ -11,57 +11,31 @@ Asimismo, contará con un módulo administrativo desde el cual el personal autor
 2. Tecnologías y herramientas utilizadas
 La solución estará construida con tecnologías modernas que permitan garantizar un funcionamiento estable, seguro y escalable.
 
-Componente
+Componente Tecnología
 
-Tecnología
+Interfaz web React 18 
 
-Interfaz web
+Herramienta de desarrollo Vite
 
-React 18
+Lenguaje frontend JavaScript
 
-Herramienta de desarrollo
+Estilos Tailwind CSS
 
-Vite
+Backend Java 17 / Java 21
 
-Lenguaje frontend
+Framework Spring Boot 3.4
 
-JavaScript
+Base de datos MySQL 8
 
-Estilos
+Autenticación Spring Security y JWT
 
-Tailwind CSS
+Protección de contraseñas BCrypt
 
-Backend
+Control de permisos RBAC
 
-Java 17 / Java 21
+Consulta de identidad Decolecta - RENIEC
 
-Framework
-
-Spring Boot 3.4
-
-Base de datos
-
-MySQL 8
-
-Autenticación
-
-Spring Security y JWT
-
-Protección de contraseñas
-
-BCrypt
-
-Control de permisos
-
-RBAC
-
-Consulta de identidad
-
-Decolecta - RENIEC
-
-Exportación de documentos
-
-Excel y PDF
+Exportación de documentos Excel y PDF
 
 3. Organización del sistema
 El proyecto se encuentra dividido en tres módulos principales:
@@ -104,34 +78,22 @@ Generación de reportes en Excel y PDF.
 4.3. Administración de permisos
 El acceso a las funcionalidades estará condicionado por el perfil asignado a cada usuario.
 
-Rol
+Rol Permisos
 
-Permisos
+ROLE_ADMIN Acceso completo a la administración.
 
-ROLE_ADMIN
+ROLE_OPERADOR Registro y gestión de inscripciones.
 
-Acceso completo a la administración.
-
-ROLE_OPERADOR
-
-Registro y gestión de inscripciones.
-
-ROLE_CONSULTA
-
-Visualización y consulta de información.
+ROLE_CONSULTA Visualización y consulta de información.
 
 5. Configuración del entorno de desarrollo
 Para ejecutar el proyecto localmente se requiere:
 
-Java JDK.
-
-Maven.
+Java JDK. Maven.
 
 Node.js y npm.
 
-MySQL 8.
-
-Git.
+MySQL 8. Git.
 
 Un editor de código como Visual Studio Code o IntelliJ IDEA.
 
@@ -239,77 +201,51 @@ La carpeta docs/ reúne los documentos técnicos y funcionales elaborados durant
 
 N.º
 
-Producto
-
-Ubicación
-
-1
+Producto Ubicación 1
 
 Especificación de requisitos funcionales
 
-docs/requerimientos.md
-
-2
+docs/requerimientos.md 2
 
 Modelado de casos de uso
 
-docs/casos_de_uso.mmd
-
-3
+docs/casos_de_uso.mmd 3
 
 Diagrama de clases del sistema
 
-docs/diagrama_clases.mmd
-
-4
+docs/diagrama_clases.mmd 4
 
 Diseño de arquitectura
 
-docs/arquitectura_capas.mmd
-
-5
+docs/arquitectura_capas.mmd 5
 
 Diagrama entidad-relación
 
-docs/modelo_er.mmd
-
-6
+docs/modelo_er.mmd 6
 
 Aplicación web
 
-frontend/
-
-7
+frontend/ 7
 
 Servicios REST y lógica empresarial
 
-backend/
-
-8
+backend/ 8
 
 Implementación de seguridad y roles
 
-backend/src/main/java/pe/edu/aacd/cna/security/
-
-9
+backend/src/main/java/pe/edu/aacd/cna/security/ 9
 
 Estructura y registros iniciales de MySQL
 
-docs/schema_mysql.sql
-
-10
+docs/schema_mysql.sql 10
 
 Guías de instalación y utilización
 
-docs/manual_tecnico.md, docs/manual_usuario.md
-
-11
+docs/manual_tecnico.md, docs/manual_usuario.md 11
 
 Casos y procedimientos de prueba
 
-docs/plan_pruebas_funcionales.md
-
-12
+docs/plan_pruebas_funcionales.md 12
 
 Verificación de compilación
 
