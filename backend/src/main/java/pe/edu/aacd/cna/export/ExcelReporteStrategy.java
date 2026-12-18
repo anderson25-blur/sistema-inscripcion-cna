@@ -19,11 +19,12 @@ import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Picture;
 import org.apache.poi.ss.usermodel.PrintSetup;
 import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Component;
@@ -60,7 +61,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     @Override
     public byte[] exportar(List<InscripcionResponse> filas, ReporteMetadata metadata) {
         try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Sheet sheet = workbook.createSheet("Registro académico");
+            XSSFSheet sheet = workbook.createSheet("Registro académico");
             sheet.setTabColor(new XSSFColor(new byte[] {(byte) 196, (byte) 93, (byte) 67}, null));
             sheet.setDisplayGridlines(false);
 
@@ -214,7 +215,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     }
 
     private CellStyle estiloTitulo(Workbook workbook) {
-        Font font = workbook.createFont();
+        XSSFFont font = workbook.createFont();
         font.setBold(true);
         font.setFontHeightInPoints((short) 11);
         font.setColor(new XSSFColor(new byte[] {(byte) 48, (byte) 37, (byte) 43}, null));
