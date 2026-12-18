@@ -215,7 +215,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     }
 
     private CellStyle estiloTitulo(Workbook workbook) {
-        XSSFFont font = workbook.createFont();
+        XSSFFont font = (XSSFFont) workbook.createFont();
         font.setBold(true);
         font.setFontHeightInPoints((short) 11);
         font.setColor(new XSSFColor(new byte[] {(byte) 48, (byte) 37, (byte) 43}, null));
@@ -227,7 +227,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     }
 
     private CellStyle estiloSubtitulo(Workbook workbook) {
-        XSSFFont font = workbook.createFont();
+        XSSFFont font = (XSSFFont) workbook.createFont();
         font.setBold(true);
         font.setFontHeightInPoints((short) 20);
         font.setColor(new XSSFColor(new byte[] {(byte) 196, (byte) 93, (byte) 67}, null));
@@ -239,7 +239,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     }
 
     private CellStyle estiloMetadata(Workbook workbook) {
-        XSSFFont font = workbook.createFont();
+        XSSFFont font = (XSSFFont) workbook.createFont();
         font.setFontHeightInPoints((short) 9);
         font.setColor(new XSSFColor(new byte[] {(byte) 125, (byte) 112, (byte) 101}, null));
         CellStyle style = workbook.createCellStyle();
@@ -249,7 +249,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     }
 
     private CellStyle estiloNota(Workbook workbook) {
-        XSSFFont font = workbook.createFont();
+        XSSFFont font = (XSSFFont) workbook.createFont();
         font.setFontHeightInPoints((short) 9);
         font.setItalic(true);
         font.setColor(new XSSFColor(new byte[] {(byte) 94, (byte) 105, (byte) 70}, null));
@@ -260,7 +260,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     }
 
     private CellStyle estiloEncabezado(Workbook workbook) {
-        XSSFFont font = workbook.createFont();
+        XSSFFont font = (XSSFFont) workbook.createFont();
         font.setBold(true);
         font.setFontHeightInPoints((short) 9);
         font.setColor(IndexedColors.WHITE.getIndex());
@@ -288,7 +288,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
         style.setVerticalAlignment(VerticalAlignment.CENTER);
         style.setBorderBottom(BorderStyle.HAIR);
         style.setBottomBorderColor(new XSSFColor(new byte[] {(byte) 230, (byte) 222, (byte) 211}, null));
-        XSSFFont font = workbook.createFont();
+        XSSFFont font = (XSSFFont) workbook.createFont();
         font.setFontHeightInPoints((short) 9);
         font.setColor(new XSSFColor(new byte[] {(byte) 73, (byte) 59, (byte) 54}, null));
         style.setFont(font);
@@ -297,7 +297,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
 
     private CellStyle estiloCodigo(Workbook workbook) {
         XSSFCellStyle style = (XSSFCellStyle) estiloFila(workbook, false);
-        XSSFFont font = workbook.createFont();
+        XSSFFont font = (XSSFFont) workbook.createFont();
         font.setBold(true);
         font.setFontName("Space Mono");
         font.setFontHeightInPoints((short) 9);
@@ -311,7 +311,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
         style.setFillForegroundColor(new XSSFColor(fondo, null));
         style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         style.setAlignment(HorizontalAlignment.CENTER);
-        XSSFFont font = workbook.createFont();
+        XSSFFont font = (XSSFFont) workbook.createFont();
         font.setBold(true);
         font.setFontHeightInPoints((short) 8);
         font.setColor(new XSSFColor(texto, null));
