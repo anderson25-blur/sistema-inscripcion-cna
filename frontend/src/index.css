@@ -141,8 +141,8 @@ header.sticky { box-shadow: 0 8px 24px -20px rgba(48,37,43,.42); }
 .admin-shell .metric-icon { display:grid;place-items:center;width:41px;height:41px;border-radius:13px;color:var(--metric-accent,#C45D43);background:color-mix(in srgb,var(--metric-accent,#C45D43) 11%, white); }
 .admin-shell .admin-avatar { background:#E8D7C9;color:#6D4338;border:1px solid #DCC5B5; }
 .admin-shell .admin-footer { color:#9B8D82;font-size:11px; }
-.admin-shell .admin-login-visual { background:linear-gradient(150deg,#30252B,#5C414B 58%,#91604E); }
-.admin-shell .admin-login-card { box-shadow:0 30px 80px -45px rgba(48,37,43,.55); }
+.admin-login-visual { background:linear-gradient(150deg,#30252B,#5C414B 58%,#91604E); }
+.admin-login-card { box-shadow:0 30px 80px -45px rgba(48,37,43,.55); }
 
 .admin-shell .btn-download {
   display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:41px;padding:9px 14px;border-radius:11px;
