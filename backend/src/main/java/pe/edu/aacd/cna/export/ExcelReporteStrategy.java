@@ -61,7 +61,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     @Override
     public byte[] exportar(List<InscripcionResponse> filas, ReporteMetadata metadata) {
         try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            XSSFXSSFSheet sheet = workbook.createSheet("Registro académico");
+            XSSFSheet sheet = workbook.createSheet("Registro académico");
             sheet.setTabColor(new XSSFColor(new byte[] {(byte) 196, (byte) 93, (byte) 67}, null));
             sheet.setDisplayGridlines(false);
 
@@ -215,7 +215,7 @@ public class ExcelReporteStrategy implements ReporteExportStrategy {
     }
 
     private CellStyle estiloTitulo(Workbook workbook) {
-        XSSFXSSFFont font = workbook.createFont();
+        XSSFFont font = workbook.createFont();
         font.setBold(true);
         font.setFontHeightInPoints((short) 11);
         font.setColor(new XSSFColor(new byte[] {(byte) 48, (byte) 37, (byte) 43}, null));
