@@ -146,7 +146,7 @@ function ModalPrograma({ programa, onCerrar }) {
         )}
 
         <div className="p-6 sm:p-8">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#F5E5DC] text-navy-royal">
             <Icono size={25} />
           </span>
           <h3 className="mt-5 text-2xl font-extrabold text-navy">{programa.nombre}</h3>
@@ -258,8 +258,8 @@ export default function LandingPage() {
             alt="Ilustración del campus de una institución educativa"
             className="absolute inset-0 -z-20 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0C2636]/95 via-[#15364A]/88 to-[#15364A]/48" />
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_12%,rgba(217,173,101,0.20),transparent_34%)]" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#21191E]/95 via-[#30252B]/84 to-[#49363E]/52" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_12%,rgba(226,138,104,0.22),transparent_34%)]" />
 
           <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-28">
             <motion.div
@@ -268,15 +268,15 @@ export default function LandingPage() {
               transition={{ duration: 0.55 }}
               className="max-w-2xl"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#F4D9A8] backdrop-blur">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#F2C0A7] backdrop-blur">
                 <School size={15} />
                 Portal institucional · CNA
               </span>
               <h1 className="mt-6 text-4xl font-extrabold leading-[1.12] sm:text-5xl lg:text-6xl">
-                Aprender hoy. <span className="text-[#E6C384]">Construir oportunidades</span> para mañana.
+                Formación con propósito. <span className="text-[#E9A17F]">Oportunidades que comienzan aquí.</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-8 text-white/80 sm:text-lg">
-                Conoce la oferta formativa del Centro de Nivelación Académica y realiza tu inscripción de manera sencilla, ordenada y segura.
+                Conoce nuestra oferta formativa y registra tu participación en el Centro de Nivelación Académica a través de un proceso institucional sencillo y ordenado.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="#programas" className="btn-gold !px-6 !py-3.5">
@@ -288,7 +288,7 @@ export default function LandingPage() {
               </div>
               {convocatoria ? (
                 <div className="mt-8 inline-flex max-w-full items-start gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
-                  <CalendarDays size={19} className="mt-0.5 shrink-0 text-[#E6C384]" />
+                  <CalendarDays size={19} className="mt-0.5 shrink-0 text-[#E9A17F]" />
                   <div>
                     <p className="text-xs font-extrabold uppercase tracking-wider text-white/65">Convocatoria vigente</p>
                     <p className="mt-1 text-sm font-bold">{convocatoria.nombre}</p>
@@ -306,11 +306,11 @@ export default function LandingPage() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.55, delay: 0.12 }}
-              className="rounded-[28px] border border-white/20 bg-white/95 p-6 text-navy shadow-lift backdrop-blur sm:p-8"
+              className="rounded-[28px] border border-white/20 bg-[#FBF8F2] p-6 text-navy shadow-lift backdrop-blur sm:p-8"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-navy-royal">Información para postulantes</span>
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F5E5DC] text-navy-royal">
                   <GraduationCap size={23} />
                 </span>
               </div>
@@ -364,7 +364,7 @@ export default function LandingPage() {
                 transition={{ delay: index * 0.06 }}
                 className="rounded-2xl border border-line bg-white p-5 shadow-card"
               >
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#F5E5DC] text-navy-royal">
                   <pilar.icono size={22} />
                 </span>
                 <h3 className="mt-4 text-base font-extrabold leading-snug text-navy">{pilar.titulo}</h3>
@@ -407,13 +407,13 @@ export default function LandingPage() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: index * 0.05 }}
-                      className="group flex flex-col rounded-2xl border border-line bg-white p-6 shadow-card transition duration-200 hover:-translate-y-1 hover:border-navy-royal/30 hover:shadow-lift"
+                      className="group flex flex-col rounded-2xl border border-line bg-white p-6 shadow-card transition duration-200 hover:-translate-y-1 hover:border-gold/35 hover:shadow-lift"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal transition group-hover:bg-navy group-hover:text-white">
+                        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#F5E5DC] text-navy-royal transition group-hover:bg-navy group-hover:text-white">
                           <Icono size={25} />
                         </span>
-                        <span className="rounded-full bg-[#F7EEDC] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#805B2B]">
+                        <span className="rounded-full bg-[#F3E9D8] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#88523E]">
                           Oferta CNA
                         </span>
                       </div>
@@ -451,7 +451,7 @@ export default function LandingPage() {
             ))}
           </div>
 
-          <div className="mt-7 grid gap-5 rounded-3xl bg-[#E8F1EE] p-6 sm:grid-cols-[1fr_1.2fr] sm:p-8">
+          <div className="mt-7 grid gap-5 rounded-3xl bg-[#F5E5DC] p-6 sm:grid-cols-[1fr_1.2fr] sm:p-8">
             <div>
               <span className="eyebrow">Antes de comenzar</span>
               <h3 className="mt-2 text-xl font-extrabold text-navy">Prepara estos datos</h3>
@@ -501,7 +501,7 @@ export default function LandingPage() {
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[30px] bg-navy px-6 py-12 text-center text-white shadow-lift sm:px-12 sm:py-16">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(217,173,101,0.22),transparent_38%)]" />
             <div className="relative mx-auto max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E6C384]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E9A17F]">
                 <GraduationCap size={14} /> Centro de Nivelación Académica
               </span>
               <h2 className="mt-5 text-3xl font-extrabold leading-tight sm:text-4xl">Da el siguiente paso en tu formación.</h2>
