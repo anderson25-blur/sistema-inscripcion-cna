@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Activity, ArrowDownRight, ArrowUpRight, CalendarDays, ClipboardCheck, GraduationCap,
-  Layers3, Megaphone, Route, Users,
+  Layers3, Megaphone, Users,
 } from 'lucide-react';
 import {
   Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CheckCircle2,
+  ArrowRight, ArrowUpRight, BookOpen, CheckCircle2,
   Compass, GraduationCap, Landmark, LockKeyhole, ShieldCheck, Users,
 } from 'lucide-react';
 import { listarProgramas, obtenerConvocatoria } from '../../services/publicInscripcionService';
