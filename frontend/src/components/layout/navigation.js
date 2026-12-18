@@ -1,11 +1,13 @@
-import { ClipboardList, GraduationCap, LayoutDashboard, Megaphone, Users } from 'lucide-react';
+import {
+  Activity, CalendarClock, ClipboardCheck, GraduationCap, LayoutDashboard, ShieldCheck,
+} from 'lucide-react';
 
 export const NAV_LINKS = [
-  { to: '/admin/dashboard', label: 'Resumen académico', icon: LayoutDashboard, key: 'dashboard', section: 'Gestión' },
-  { to: '/admin/inscripciones', label: 'Inscripciones', icon: ClipboardList, key: 'inscripciones', section: 'Gestión' },
-  { to: '/admin/programas', label: 'Programas de Estudio', icon: GraduationCap, key: 'programas', section: 'Administración' },
-  { to: '/admin/convocatorias', label: 'Convocatorias', icon: Megaphone, key: 'convocatorias', section: 'Administración' },
-  { to: '/admin/usuarios', label: 'Usuarios', icon: Users, key: 'usuarios', section: 'Administración' },
+  { to: '/admin/dashboard', label: 'Resumen general', icon: LayoutDashboard, key: 'dashboard', section: 'Vista general' },
+  { to: '/admin/inscripciones', label: 'Registro de postulantes', icon: ClipboardCheck, key: 'inscripciones', section: 'Gestión académica' },
+  { to: '/admin/programas', label: 'Oferta formativa', icon: GraduationCap, key: 'programas', section: 'Configuración' },
+  { to: '/admin/convocatorias', label: 'Calendario de ingreso', icon: CalendarClock, key: 'convocatorias', section: 'Configuración' },
+  { to: '/admin/usuarios', label: 'Personal y permisos', icon: ShieldCheck, key: 'usuarios', section: 'Seguridad' },
 ];
 
 export function linkForPath(pathname) {
