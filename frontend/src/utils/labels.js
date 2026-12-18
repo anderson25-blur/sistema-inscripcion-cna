@@ -10,13 +10,13 @@ export const ESTADO_LABEL = {
 };
 
 export const ESTADO_CHART = {
-  REGISTRADA: '#287C83',
-  VERIFICADA: '#4C956C',
-  ANULADA: '#B85C5C',
+  REGISTRADA: '#C45D43',
+  VERIFICADA: '#77805B',
+  ANULADA: '#A99B8D',
 };
 
 export const ROL_BADGE = {
-  ROLE_ADMIN: 'bg-gold-pale text-amber-800 ring-amber-200',
-  ROLE_OPERADOR: 'bg-sky-50 text-sky-800 ring-sky-200',
-  ROLE_CONSULTA: 'bg-slate-100 text-slate-700 ring-slate-200',
+  ROLE_ADMIN: 'bg-[#F5E5DC] text-[#984B37] ring-[#E5C4B5]',
+  ROLE_OPERADOR: 'bg-[#EBEFE4] text-[#536643] ring-[#D5DEC8]',
+  ROLE_CONSULTA: 'bg-[#EDE7E0] text-[#6D625B] ring-[#DED4C8]',
 };
