@@ -5,32 +5,37 @@ export default {
     extend: {
       colors: {
         navy: {
-          DEFAULT: '#15364A',
-          deep: '#0C2636',
-          mid: '#1D5065',
-          royal: '#287C83',
+          DEFAULT: '#30252B',
+          deep: '#21191E',
+          mid: '#49363E',
+          royal: '#86566A',
         },
         gold: {
-          DEFAULT: '#B9853B',
-          soft: '#D9AD65',
-          pale: '#F7EEDC',
+          DEFAULT: '#C45D43',
+          soft: '#E28A68',
+          pale: '#F5E5DC',
         },
         wine: {
-          DEFAULT: '#A94343',
-          dark: '#873535',
+          DEFAULT: '#77805B',
+          dark: '#5D6746',
         },
-        mist: '#F3F7F6',
-        line: '#DCE7E3',
+        mist: '#F5F0E8',
+        line: '#E6DED3',
+        parchment: '#FBF8F2',
+        moss: '#77805B',
+        clay: '#C45D43',
+        ink: '#30252B',
       },
       fontFamily: {
-        display: ['Montserrat', 'sans-serif'],
-        sans: ['Nunito Sans', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'monospace'],
+        display: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['DM Sans', 'sans-serif'],
+        mono: ['Space Mono', 'monospace'],
       },
       boxShadow: {
-        card: '0 2px 8px rgba(21, 54, 74, 0.045), 0 18px 44px -28px rgba(21, 54, 74, 0.28)',
-        lift: '0 28px 68px -34px rgba(12, 38, 54, 0.48)',
-        glow: '0 10px 28px -12px rgba(185, 133, 59, 0.38)',
+        card: '0 2px 8px rgba(48, 37, 43, 0.04), 0 18px 44px -28px rgba(48, 37, 43, 0.22)',
+        lift: '0 28px 68px -34px rgba(33, 25, 30, 0.42)',
+        glow: '0 10px 28px -12px rgba(196, 93, 67, 0.34)',
+        warm: '0 12px 36px -22px rgba(119, 128, 91, 0.32)',
       },
       keyframes: {
         shimmer: {
@@ -38,9 +43,9 @@ export default {
           '100%': { backgroundPosition: '200% 0' },
         },
         'pulse-ring': {
-          '0%': { boxShadow: '0 0 0 0 rgba(217, 173, 101, 0.48)' },
-          '70%': { boxShadow: '0 0 0 8px rgba(217, 173, 101, 0)' },
-          '100%': { boxShadow: '0 0 0 0 rgba(217, 173, 101, 0)' },
+          '0%': { boxShadow: '0 0 0 0 rgba(226, 138, 104, 0.42)' },
+          '70%': { boxShadow: '0 0 0 8px rgba(226, 138, 104, 0)' },
+          '100%': { boxShadow: '0 0 0 0 rgba(226, 138, 104, 0)' },
         },
       },
       animation: {
