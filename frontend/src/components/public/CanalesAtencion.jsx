@@ -1,7 +1,7 @@
 import { ArrowUpRight, Building2, Clock3, MapPin, MessageCircle } from 'lucide-react';
 import { WhatsAppIcon } from '../common/Icons';
 
-const NUMERO_WHATSAPP = (import.meta.env.VITE_WHATSAPP_NUMERO || '').replace(/\\D/g, '');
+const NUMERO_WHATSAPP = (import.meta.env.VITE_WHATSAPP_NUMERO || '').replace(new RegExp('[^0-9]', 'g'), '');
 const DIRECCION = import.meta.env.VITE_DIRECCION_INSTITUTO || 'Secretaría académica del instituto';
 const HORARIO = import.meta.env.VITE_HORARIO_ATENCION || 'Consulta el horario de atención en secretaría';
 const MENSAJE = 'Hola, tengo una consulta sobre la inscripción al Centro de Nivelación Académica (CNA).';

@@ -10,7 +10,7 @@ export default function NotFoundPage() {
           <InstitutionalLogo className="h-11 w-11 rounded-xl bg-parchment p-1" />
           <span><strong>Centro de Nivelación Académica</strong><small>Portal institucional · CNA</small></span>
         </Link>
-        <span className="not-found-status"><span /> Sistema disponible</span>
+        <span className="not-found-status"><span /> Portal institucional</span>
       </div>
 
       <section className="not-found-content">
