@@ -201,28 +201,28 @@ export default function InscripcionesPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Registro de postulantes"
-        title="Inscripciones"
-        description="Busca, filtra y gestiona las fichas. Los reportes respetan los filtros aplicados."
+        eyebrow="Gestión académica · Expedientes"
+        title="Registro de postulantes"
+        description="Consulta expedientes, valida fichas y administra el avance de cada participante. Los archivos descargados respetan los filtros."
         actions={permisos.canExport ? (
           <>
-            <button type="button" className="btn bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-200" onClick={() => descargar('xlsx')} disabled={Boolean(exportando)}>
+            <button type="button" className="btn-download btn-download-excel" onClick={() => descargar('xlsx')} disabled={Boolean(exportando)}>
               {exportando === 'xlsx' ? <Loader2 size={17} className="animate-spin" /> : <ExcelIcon size={18} />} Excel
             </button>
-            <button type="button" className="btn bg-wine text-white hover:bg-wine-dark focus-visible:ring-rose-200" onClick={() => descargar('pdf')} disabled={Boolean(exportando)}>
+            <button type="button" className="btn-download btn-download-pdf" onClick={() => descargar('pdf')} disabled={Boolean(exportando)}>
               {exportando === 'pdf' ? <Loader2 size={17} className="animate-spin" /> : <PdfIcon size={18} />} PDF
             </button>
           </>
         ) : null}
       />
 
-      <div className="card p-4">
+      <div className="admin-filter-panel">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input
               className="field !py-2.5"
-              placeholder="Buscar por DNI, nombres o apellidos…"
+              placeholder="Buscar por código, DNI o apellidos…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               aria-label="Buscar inscripciones"
@@ -249,7 +249,7 @@ export default function InscripcionesPage() {
         </div>
       </div>
 
-      <div className="card overflow-hidden">
+      <div className="data-table-wrap">
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-line bg-mist text-[11px] uppercase tracking-wider text-slate-500">
@@ -328,8 +328,8 @@ export default function InscripcionesPage() {
                 <tr>
                   <td colSpan={8}>
                     <EmptyState
-                      title={hayFiltros ? 'Sin coincidencias' : 'Aún no hay inscripciones'}
-                      message={hayFiltros ? 'Ninguna ficha coincide con los filtros aplicados. Prueba con otros criterios.' : 'Cuando los postulantes se registren, sus fichas aparecerán aquí.'}
+                      title={hayFiltros ? 'No encontramos coincidencias' : 'El registro está vacío'}
+                      message={hayFiltros ? 'Modifica los filtros y vuelve a consultar los expedientes.' : 'Las nuevas fichas de los postulantes aparecerán aquí después de su envío.'}
                       action={hayFiltros ? <button type="button" className="btn-ghost" onClick={limpiar}><FilterX size={16} /> Limpiar filtros</button> : null}
                     />
                   </td>
@@ -354,7 +354,7 @@ export default function InscripcionesPage() {
         open={Boolean(detalle)}
         onClose={() => setDetalle(null)}
         title={detalle ? `Inscripción ${detalle.codigo}` : ''}
-        subtitle={detalle ? `Registrada el ${detalle.fecha}` : ''}
+        subtitle={detalle ? `Expediente recibido el ${detalle.fecha}` : ''}
         icon={UserRound}
         size="lg"
         footer={detalle ? (
