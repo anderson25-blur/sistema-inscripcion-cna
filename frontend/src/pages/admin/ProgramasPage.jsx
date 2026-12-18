@@ -45,7 +45,7 @@ export default function ProgramasPage() {
                 type="button"
                 onClick={() => crud.toggleEstado(item, { estado: !item.estado })}
                 aria-label={item.estado ? 'Desactivar programa' : 'Activar programa'}
-                className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${item.estado ? 'justify-end bg-emerald-500' : 'justify-start bg-slate-300'}`}
+                className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${item.estado ? 'justify-end bg-[#77805B]' : 'justify-start bg-[#D8D0C7]'}`}
               >
                 <span className="h-5 w-5 rounded-full bg-white shadow" />
               </button>
