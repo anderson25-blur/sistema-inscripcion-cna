@@ -3,15 +3,27 @@ import * as authService from '../services/authService';
 
 const AuthContext = createContext(null);
 
+function clearStoredSession() {
+  try {
+    localStorage.removeItem('cna_token');
+    localStorage.removeItem('cna_user');
+  } catch {
+    // La sesión en memoria seguirá siendo controlada por el proveedor.
+  }
+}
+
 function readUser() {
   try {
     const raw = localStorage.getItem('cna_user');
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed.usuario === 'string' && typeof parsed.rol === 'string' ? parsed : null;
+    if (parsed && typeof parsed.usuario === 'string' && typeof parsed.rol === 'string') {
+      return parsed;
+    }
+    clearStoredSession();
+    return null;
   } catch {
-    localStorage.removeItem('cna_user');
-    localStorage.removeItem('cna_token');
+    clearStoredSession();
     return null;
   }
 }
@@ -37,15 +49,18 @@ export function AuthProvider({ children }) {
       if (!data?.token || !data?.user?.usuario || !data?.user?.rol) {
         throw new Error('El servidor no devolvió una sesión válida. Contacta al administrador del sistema.');
       }
-      localStorage.setItem('cna_token', data.token);
-      localStorage.setItem('cna_user', JSON.stringify(data.user));
+      try {
+        localStorage.setItem('cna_token', data.token);
+        localStorage.setItem('cna_user', JSON.stringify(data.user));
+      } catch {
+        throw new Error('El navegador bloqueó el almacenamiento de la sesión. Habilita el almacenamiento del sitio e inténtalo nuevamente.');
+      }
       setToken(data.token);
       setUser(data.user);
       return data.user;
     },
     logout() {
-      localStorage.removeItem('cna_token');
-      localStorage.removeItem('cna_user');
+      clearStoredSession();
       setToken(null);
       setUser(null);
     },
