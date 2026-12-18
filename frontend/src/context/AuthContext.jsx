@@ -53,6 +53,7 @@ export function AuthProvider({ children }) {
         localStorage.setItem('cna_token', data.token);
         localStorage.setItem('cna_user', JSON.stringify(data.user));
       } catch {
+        clearStoredSession();
         throw new Error('El navegador bloqueó el almacenamiento de la sesión. Habilita el almacenamiento del sitio e inténtalo nuevamente.');
       }
       setToken(data.token);
