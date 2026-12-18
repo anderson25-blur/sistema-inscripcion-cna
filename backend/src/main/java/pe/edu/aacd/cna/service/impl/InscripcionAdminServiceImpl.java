@@ -4,6 +4,7 @@ import java.time.ZoneId;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,12 +26,14 @@ import pe.edu.aacd.cna.entity.Convocatoria;
 import pe.edu.aacd.cna.entity.Inscripcion;
 import pe.edu.aacd.cna.entity.Postulante;
 import pe.edu.aacd.cna.entity.ProgramaEstudio;
+import pe.edu.aacd.cna.entity.enums.EstadoAcademico;
 import pe.edu.aacd.cna.entity.enums.EstadoConvocatoria;
 import pe.edu.aacd.cna.entity.enums.EstadoInscripcion;
 import pe.edu.aacd.cna.exception.BusinessRuleException;
 import pe.edu.aacd.cna.exception.ExportException;
 import pe.edu.aacd.cna.exception.ResourceNotFoundException;
 import pe.edu.aacd.cna.export.ArchivoExportado;
+import pe.edu.aacd.cna.export.CertificadoPdfService;
 import pe.edu.aacd.cna.export.ReporteExportFactory;
 import pe.edu.aacd.cna.export.ReporteExportStrategy;
 import pe.edu.aacd.cna.export.ReporteMetadata;
@@ -53,19 +56,22 @@ public class InscripcionAdminServiceImpl implements InscripcionAdminService {
     private final ConvocatoriaRepository convocatoriaRepository;
     private final InscripcionMapper inscripcionMapper;
     private final ReporteExportFactory reporteExportFactory;
+    private final CertificadoPdfService certificadoPdfService;
 
     public InscripcionAdminServiceImpl(
             InscripcionRepository inscripcionRepository,
             ProgramaEstudioRepository programaEstudioRepository,
             ConvocatoriaRepository convocatoriaRepository,
             InscripcionMapper inscripcionMapper,
-            ReporteExportFactory reporteExportFactory
+            ReporteExportFactory reporteExportFactory,
+            CertificadoPdfService certificadoPdfService
     ) {
         this.inscripcionRepository = inscripcionRepository;
         this.programaEstudioRepository = programaEstudioRepository;
         this.convocatoriaRepository = convocatoriaRepository;
         this.inscripcionMapper = inscripcionMapper;
         this.reporteExportFactory = reporteExportFactory;
+        this.certificadoPdfService = certificadoPdfService;
     }
 
     @Override
@@ -153,6 +159,9 @@ public class InscripcionAdminServiceImpl implements InscripcionAdminService {
         if (inscripcion.getEstado() == EstadoInscripcion.ANULADA) {
             throw new BusinessRuleException("No se puede editar una inscripción anulada.");
         }
+        if (estadoAcademico(inscripcion) == EstadoAcademico.CULMINADO) {
+            throw new BusinessRuleException("No se puede modificar una inscripción cuyo programa ya fue culminado.");
+        }
         if (request.estado() == EstadoInscripcion.ANULADA) {
             throw new BusinessRuleException("Para anular una inscripción utilice la acción Anular.");
         }
@@ -172,12 +181,77 @@ public class InscripcionAdminServiceImpl implements InscripcionAdminService {
     }
 
     @Override
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public InscripcionResponse iniciarPrograma(Long id) {
+        Inscripcion inscripcion = buscar(id);
+        if (inscripcion.getEstado() == EstadoInscripcion.ANULADA) {
+            throw new BusinessRuleException("No se puede iniciar un programa asociado a una inscripción anulada.");
+        }
+        if (inscripcion.getEstado() != EstadoInscripcion.VERIFICADA) {
+            throw new BusinessRuleException("La inscripción debe estar verificada antes de iniciar el programa.");
+        }
+        if (estadoAcademico(inscripcion) != EstadoAcademico.PENDIENTE) {
+            throw new BusinessRuleException("El programa ya fue iniciado o culminado.");
+        }
+        inscripcion.setEstadoAcademico(EstadoAcademico.EN_CURSO);
+        return inscripcionMapper.toResponse(inscripcionRepository.save(inscripcion));
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public InscripcionResponse culminar(Long id) {
+        Inscripcion inscripcion = buscar(id);
+        if (inscripcion.getEstado() != EstadoInscripcion.VERIFICADA) {
+            throw new BusinessRuleException("La inscripción debe estar verificada para registrar la culminación.");
+        }
+        if (estadoAcademico(inscripcion) != EstadoAcademico.EN_CURSO) {
+            throw new BusinessRuleException("Solo se puede culminar un programa que se encuentre en curso.");
+        }
+
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
+        int anio = Year.now(ZoneId.of("America/Lima")).getValue();
+        inscripcion.setEstadoAcademico(EstadoAcademico.CULMINADO);
+        inscripcion.setFechaCulminacion(hoy);
+        inscripcion.setCodigoCertificado(String.format("CNA-%d-%06d", anio, inscripcion.getId()));
+        return inscripcionMapper.toResponse(inscripcionRepository.save(inscripcion));
+    }
+
+    @Override
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public ArchivoExportado certificado(Long id) {
+        Inscripcion inscripcion = buscar(id);
+        if (estadoAcademico(inscripcion) != EstadoAcademico.CULMINADO
+                || inscripcion.getFechaCulminacion() == null
+                || inscripcion.getCodigoCertificado() == null
+                || inscripcion.getCodigoCertificado().isBlank()) {
+            throw new BusinessRuleException(
+                    "El certificado solo se puede emitir después de validar la culminación del programa."
+            );
+        }
+        byte[] contenido = certificadoPdfService.generar(inscripcion);
+        String nombre = "certificado-" + inscripcion.getCodigoCertificado() + ".pdf";
+        return new ArchivoExportado(contenido, "application/pdf", nombre);
+    }
+
+    private EstadoAcademico estadoAcademico(Inscripcion inscripcion) {
+        return inscripcion.getEstadoAcademico() == null
+                ? EstadoAcademico.PENDIENTE
+                : inscripcion.getEstadoAcademico();
+    }
+
+    @Override
     @PreAuthorize("hasAnyRole('ADMIN','OPERADOR')")
     @Transactional
     public InscripcionResponse anular(Long id) {
         Inscripcion inscripcion = buscar(id);
         if (inscripcion.getEstado() == EstadoInscripcion.ANULADA) {
             throw new BusinessRuleException("La inscripción ya se encuentra anulada.");
+        }
+        if (estadoAcademico(inscripcion) == EstadoAcademico.CULMINADO) {
+            throw new BusinessRuleException("No se puede anular una inscripción con el programa culminado.");
         }
         inscripcion.setEstado(EstadoInscripcion.ANULADA);
         return inscripcionMapper.toResponse(inscripcionRepository.save(inscripcion));
@@ -187,10 +261,11 @@ public class InscripcionAdminServiceImpl implements InscripcionAdminService {
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public void eliminar(Long id) {
-        if (!inscripcionRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Inscripción no encontrada.");
+        Inscripcion inscripcion = buscar(id);
+        if (estadoAcademico(inscripcion) == EstadoAcademico.CULMINADO) {
+            throw new BusinessRuleException("No se puede eliminar una ficha que cuenta con culminación académica.");
         }
-        inscripcionRepository.deleteById(id);
+        inscripcionRepository.delete(inscripcion);
     }
 
     @Override

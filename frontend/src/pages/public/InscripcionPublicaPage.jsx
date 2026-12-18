@@ -1,455 +1,327 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import ColegioAutocomplete from '../../components/common/ColegioAutocomplete';
-import CanalesAtencion from '../../components/public/CanalesAtencion';
-import { AnimatePresence, motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import {
-  AlertCircle,
-  ArrowRight,
-  BadgeCheck,
-  Building2,
-  CalendarRange,
-  Check,
-  Clock3,
-  FileCheck2,
-  GraduationCap,
-  IdCard,
-  Loader2,
-  Lock,
-  School,
-  ShieldCheck,
-  Sparkles,
-  UserRound,
-  Zap,
+  ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Check, CheckCircle2, CircleHelp,
+  IdCard, Loader2, LockKeyhole, RefreshCw, ShieldCheck, UserRound,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import ConstanciaModal from '../../components/common/ConstanciaModal';
-import { VerifiedSeal, WhatsAppIcon } from '../../components/common/Icons';
+import ColegioAutocomplete from '../../components/common/ColegioAutocomplete';
+import { WhatsAppIcon } from '../../components/common/Icons';
 import { errorMessage } from '../../services/apiClient';
 import * as publicApi from '../../services/publicInscripcionService';
 import { mensajeCelular } from '../../utils/celular';
-import { cn } from '../../utils/cn';
-import { fechaCorta } from '../../utils/format';
 
-const BENEFICIOS = [
-  { icon: Zap, titulo: 'Registro en minutos', texto: 'Sin papeleo ni colas: todo desde tu celular.' },
-  { icon: ShieldCheck, titulo: 'Identidad validada', texto: 'Tus nombres se recuperan desde RENIEC.' },
-  { icon: FileCheck2, titulo: 'Constancia inmediata', texto: 'Recibe tu código y imprímelo al instante.' },
-];
+const INITIAL = { dni: '', nombres: '', apellidos: '', colegio: '', celular: '', programaId: '' };
+const STEPS = ['Identificación', 'Datos académicos', 'Confirmación'];
 
-const PASOS = [
-  { titulo: 'Ingresa tu DNI', texto: 'Los 8 dígitos de tu documento.' },
-  { titulo: 'Validamos tu identidad', texto: 'Consulta automática a RENIEC.' },
-  { titulo: 'Elige tu programa', texto: 'Completa la ficha y regístrate.' },
-];
+function fecha(value) {
+  if (!value) return 'No disponible';
+  const parsed = new Date(value + 'T00:00:00');
+  return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'long', year: 'numeric' }).format(parsed);
+}
 
-const inicial = { dni: '', nombres: '', apellidos: '', colegio: '', celular: '', programaId: '' };
-
-function lanzarConfetti() {
-  const colors = ['#D97706', '#F59E0B', '#1D4ED8', '#0B1F3A', '#FEF3C7'];
-  confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors });
-  setTimeout(() => confetti({ particleCount: 60, angle: 60, spread: 60, origin: { x: 0 }, colors }), 200);
-  setTimeout(() => confetti({ particleCount: 60, angle: 120, spread: 60, origin: { x: 1 }, colors }), 350);
+function NameInput({ label, value, onChange, locked, placeholder }) {
+  return (
+    <label className="block">
+      <span className="label">{label}</span>
+      <div className="relative">
+        <UserRound size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input className="field !pl-10" value={value} onChange={(event) => onChange(event.target.value)} readOnly={locked} maxLength={120} placeholder={placeholder} required />
+      </div>
+    </label>
+  );
 }
 
 export default function InscripcionPublicaPage() {
-  const [form, setForm] = useState(inicial);
+  const [form, setForm] = useState(INITIAL);
   const [programas, setProgramas] = useState([]);
   const [convocatoria, setConvocatoria] = useState(null);
-  const [convocatoriaLista, setConvocatoriaLista] = useState(false);
+  const [catalogoCargando, setCatalogoCargando] = useState(true);
+  const [catalogoError, setCatalogoError] = useState('');
   const [consulta, setConsulta] = useState('idle');
   const [verificado, setVerificado] = useState(false);
   const [mensajeIdentidad, setMensajeIdentidad] = useState('');
+  const [step, setStep] = useState(0);
   const [enviando, setEnviando] = useState(false);
-  const [constancia, setConstancia] = useState(null);
+  const [registro, setRegistro] = useState(null);
   const dniRef = useRef(null);
 
   useEffect(() => {
-    publicApi.listarProgramas()
-      .then((lista) => {
-        setProgramas(lista);
-        const elegido = new URLSearchParams(window.location.search).get('programa');
-        if (elegido && lista.some((p) => String(p.id) === elegido)) {
-          setForm((prev) => ({ ...prev, programaId: elegido }));
-        }
-      })
-      .catch((error) => toast.error(errorMessage(error, 'No se pudieron cargar los programas.')));
-    publicApi.obtenerConvocatoria()
-      .then(setConvocatoria)
-      .catch(() => setConvocatoria(null))
-      .finally(() => setConvocatoriaLista(true));
+    let active = true;
+    Promise.allSettled([publicApi.listarProgramas(), publicApi.obtenerConvocatoria()]).then(([programResult, callResult]) => {
+      if (!active) return;
+      if (programResult.status === 'fulfilled' && Array.isArray(programResult.value)) {
+        setProgramas(programResult.value);
+      } else {
+        setCatalogoError(errorMessage(programResult.reason, 'No se pudo cargar la oferta de programas.'));
+      }
+      if (callResult.status === 'fulfilled') setConvocatoria(callResult.value);
+      setCatalogoCargando(false);
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
     if (!/^\d{8}$/.test(form.dni)) {
-      setForm((prev) => ({ ...inicial, dni: prev.dni, programaId: prev.dni ? prev.programaId : '' }));
-      setVerificado(false);
       setConsulta('idle');
+      setVerificado(false);
       setMensajeIdentidad('');
       return undefined;
     }
-    setForm((prev) => ({ ...prev, nombres: '', apellidos: '' }));
-    let activo = true;
+
+    let active = true;
     setConsulta('loading');
-    publicApi.consultarDni(form.dni)
-      .then((data) => {
-        if (!activo) return;
-        setForm((prev) => ({ ...prev, nombres: data.nombres, apellidos: data.apellidos }));
-        setVerificado(Boolean(data.verificado));
-        setConsulta('ok');
-        setMensajeIdentidad(data.mensaje);
-      })
-      .catch((error) => {
-        if (!activo) return;
-        setForm((prev) => ({ ...prev, nombres: '', apellidos: '' }));
-        setConsulta('error');
-        setMensajeIdentidad(errorMessage(error, 'No se pudo consultar RENIEC.'));
-      });
-    return () => {
-      activo = false;
-    };
+    setMensajeIdentidad('Consultando el servicio de identidad…');
+    publicApi.consultarDni(form.dni).then((data) => {
+      if (!active) return;
+      const valid = Boolean(data?.verificado);
+      setVerificado(valid);
+      setConsulta('success');
+      setMensajeIdentidad(data?.mensaje || (valid ? 'Identidad validada.' : 'Consulta recibida. Revisa los nombres antes de continuar.'));
+      setForm((previous) => ({
+        ...previous,
+        nombres: data?.nombres || previous.nombres,
+        apellidos: data?.apellidos || previous.apellidos,
+      }));
+    }).catch((error) => {
+      if (!active) return;
+      setVerificado(false);
+      setConsulta('manual');
+      setMensajeIdentidad(errorMessage(error, 'El servicio de identidad no está disponible. Puedes completar tus nombres manualmente.'));
+    });
+    return () => { active = false; };
   }, [form.dni]);
 
-  const pasoActual = useMemo(() => {
-    if (consulta !== 'ok') return form.dni.length === 8 ? 1 : 0;
-    return form.programaId ? 3 : 2;
-  }, [consulta, form.dni, form.programaId]);
+  useEffect(() => {
+    const selected = new URLSearchParams(window.location.search).get('programa');
+    if (selected && programas.some((item) => String(item.id) === selected)) {
+      setForm((previous) => ({ ...previous, programaId: selected }));
+    }
+  }, [programas]);
 
-  function setCampo(campo, valor) {
-    setForm((prev) => ({ ...prev, [campo]: valor }));
+  function updateField(field, value) {
+    if (field === 'dni') {
+      setForm((previous) => ({ ...previous, dni: value.replace(/\D/g, '').slice(0, 8), nombres: '', apellidos: '' }));
+      setVerificado(false);
+      setConsulta('idle');
+      return;
+    }
+    setForm((previous) => ({ ...previous, [field]: value }));
   }
 
-  function nuevaInscripcion() {
-    setConstancia(null);
-    setForm(inicial);
-    setConsulta('idle');
-    setTimeout(() => dniRef.current?.focus(), 150);
+  function validateStep(current) {
+    if (current === 0) {
+      if (!/^\d{8}$/.test(form.dni)) return 'Ingresa los 8 dígitos de tu DNI.';
+      if (consulta === 'loading') return 'Espera a que termine la consulta de identidad.';
+      if (!form.nombres.trim()) return 'Completa tus nombres.';
+      if (!form.apellidos.trim()) return 'Completa tus apellidos.';
+    }
+    if (current === 1) {
+      if (!form.colegio.trim()) return 'Indica tu colegio de procedencia.';
+      const phoneError = mensajeCelular(form.celular);
+      if (phoneError) return phoneError;
+      if (!form.programaId) return 'Selecciona un programa de estudio.';
+      if (!convocatoria) return 'No hay una convocatoria activa para recibir inscripciones.';
+    }
+    return '';
   }
 
-  async function onSubmit(event) {
+  function avanzar() {
+    const error = validateStep(step);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    setStep((current) => Math.min(current + 1, 2));
+  }
+
+  function retroceder() {
+    setStep((current) => Math.max(current - 1, 0));
+  }
+
+  async function registrar(event) {
     event.preventDefault();
-    const errorCelular = mensajeCelular(form.celular);
-    if (errorCelular) {
-      toast.error(errorCelular);
+    const error = validateStep(0) || validateStep(1);
+    if (error) {
+      toast.error(error);
       return;
     }
     setEnviando(true);
     try {
-      const creada = await publicApi.registrar({ ...form, programaId: Number(form.programaId) });
-      setConstancia(creada);
-      lanzarConfetti();
-      toast.success(`Inscripción ${creada.codigo} registrada.`);
-    } catch (error) {
-      toast.error(errorMessage(error, 'No se pudo registrar la inscripción.'));
+      const result = await publicApi.registrar({ ...form, dni: form.dni.trim(), nombres: form.nombres.trim(), apellidos: form.apellidos.trim(), colegio: form.colegio.trim(), programaId: Number(form.programaId) });
+      setRegistro(result);
+      toast.success('Inscripción registrada correctamente.');
+    } catch (requestError) {
+      toast.error(errorMessage(requestError, 'No se pudo registrar la inscripción. Revisa los datos e inténtalo nuevamente.'));
     } finally {
       setEnviando(false);
     }
   }
 
-  const bloqueado = consulta === 'ok';
-  const sinConvocatoria = convocatoriaLista && !convocatoria;
+  function nuevaInscripcion() {
+    setRegistro(null);
+    setForm(INITIAL);
+    setConsulta('idle');
+    setVerificado(false);
+    setMensajeIdentidad('');
+    setStep(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => dniRef.current?.focus(), 250);
+  }
+
+  if (registro) {
+    return (
+      <div className="enroll-shell">
+        <header className="enroll-header">
+          <div className="enroll-header-inner">
+            <Link to="/" className="portal-brand">
+              <img src="/images/logo-institucion.png" alt="Logotipo institucional" />
+              <span><strong>IESTP Andrés Avelino Cáceres Dorregaray</strong><small>Centro de Nivelación Académica</small></span>
+            </Link>
+            <Link to="/" className="enroll-back">Volver al portal</Link>
+          </div>
+        </header>
+        <main className="enroll-main">
+          <section className="enroll-success">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><CheckCircle2 size={34} /></span>
+            <p className="eyebrow mt-6">Registro recibido</p>
+            <h1 className="mt-2 text-2xl font-extrabold text-navy">Tu inscripción fue registrada</h1>
+            <p className="mt-3 text-sm leading-7 text-slate-500">La ficha fue recibida por el sistema. Conserva este código para identificar tu registro ante el personal del CNA.</p>
+            <div className="enroll-success-code">{registro.codigo || 'REGISTRO OK'}</div>
+            <div className="enroll-alert text-left">Este código confirma la recepción de tu ficha; no es un certificado académico ni acredita la culminación de estudios.</div>
+            <button className="btn-primary mt-7 w-full" type="button" onClick={nuevaInscripcion}>Registrar otra ficha <ArrowRight size={16} /></button>
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-mist bg-[url('/images/pattern-grid.svg')]">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6">
-          <img
-            src="/images/logo-institucion.png"
-            alt="Logo del IESTP Andrés Avelino Cáceres Dorregaray"
-            className="h-12 w-auto shrink-0 sm:h-14"
-          />
-          <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-xs font-extrabold uppercase tracking-wide text-navy sm:text-sm">
-              IESTP Andrés Avelino Cáceres Dorregaray
-            </p>
-            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-gold sm:text-xs">
-              Centro de Nivelación Académica
-            </p>
-          </div>
-          <span className="ml-auto hidden items-center gap-2 rounded-full bg-navy px-3 py-1.5 text-xs font-semibold text-white lg:inline-flex">
-            <span className="h-2 w-2 animate-pulse-ring rounded-full bg-gold-soft" />
-            {convocatoria?.nombre || 'CNA 2026-I'}
-          </span>
-          <Link to="/" className="hidden text-sm font-semibold text-navy transition hover:text-gold sm:inline-flex">← Inicio</Link>
-          <Link to="/login" className="btn-primary ml-auto !py-2 sm:ml-0">
-            <Lock size={15} /> <span className="hidden sm:inline">Acceso Administrativo</span><span className="sm:hidden">Acceso</span>
+    <div className="enroll-shell">
+      <header className="enroll-header">
+        <div className="enroll-header-inner">
+          <Link to="/" className="portal-brand">
+            <img src="/images/logo-institucion.png" alt="Logotipo institucional" />
+            <span><strong>IESTP Andrés Avelino Cáceres Dorregaray</strong><small>Centro de Nivelación Académica</small></span>
           </Link>
+          <Link to="/login" className="btn-ghost !min-h-[40px] !text-xs"><LockKeyhole size={14} /> Acceso administrativo</Link>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:py-12">
-        <section className="space-y-6">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl bg-navy text-white shadow-lift"
-          >
-            <img src="/images/hero-campus.svg" alt="Ilustración del campus del instituto" className="h-44 w-full object-cover sm:h-52" />
-            <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-transparent to-navy sm:h-52" />
-            <div className="relative -mt-16 px-6 pb-7 sm:px-8">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-gold-soft ring-1 ring-gold/40">
-                <Sparkles size={13} /> Inscripciones abiertas
-              </span>
-              <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-                Centro de Nivelación <span className="text-gold-soft">Académica</span>
-              </h1>
-              <p className="mt-3 max-w-lg text-sm leading-6 text-white/75">
-                Regístrate como postulante a los programas de estudio del instituto. Valida tu DNI, elige tu carrera y obtén tu constancia digital.
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    dniRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    setTimeout(() => dniRef.current?.focus(), 350);
-                  }}
-                  className="btn-primary !py-2.5"
-                >
-                  Iniciar mi inscripción <ArrowRight size={16} />
-                </button>
-                <span className="inline-flex items-center rounded-xl bg-white/10 px-3 py-2 text-xs text-white/85 num">
-                  {programas.length} programas de estudio
-                </span>
-              </div>
-              {convocatoria ? (
-                <p className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs text-white/85 num">
-                  <CalendarRange size={14} className="text-gold-soft" />
-                  {convocatoria.nombre}: del {fechaCorta(convocatoria.fechaInicio)} al {fechaCorta(convocatoria.fechaFin)}
-                </p>
-              ) : null}
-            </div>
-          </motion.div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            {BENEFICIOS.map((b, i) => (
-              <motion.div
-                key={b.titulo}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + i * 0.08 }}
-                className="card p-4"
-              >
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-gold-pale text-gold"><b.icon size={18} /></span>
-                <p className="mt-3 text-sm font-bold text-navy">{b.titulo}</p>
-                <p className="mt-0.5 text-xs leading-5 text-slate-500">{b.texto}</p>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="card p-5">
-            <p className="eyebrow">¿Cómo inscribirte?</p>
-            <ol className="mt-4 space-y-0">
-              {PASOS.map((paso, i) => {
-                const hecho = pasoActual > i;
-                const activo = pasoActual === i;
-                return (
-                  <li key={paso.titulo} className="relative flex gap-4 pb-5 last:pb-0">
-                    {i < PASOS.length - 1 ? (
-                      <span className={cn('absolute left-[17px] top-9 h-[calc(100%-2.25rem)] w-0.5 transition-colors', hecho ? 'bg-emerald-400' : 'bg-line')} />
-                    ) : null}
-                    <span
-                      className={cn(
-                        'relative grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-sm font-bold transition-all',
-                        hecho && 'bg-emerald-500 text-white',
-                        activo && 'bg-gold text-white ring-4 ring-gold-pale',
-                        !hecho && !activo && 'bg-slate-100 text-slate-400',
-                      )}
-                    >
-                      {hecho ? <Check size={17} strokeWidth={3} /> : i + 1}
-                    </span>
-                    <div className="pt-1">
-                      <p className={cn('text-sm font-bold', hecho || activo ? 'text-navy' : 'text-slate-400')}>{paso.titulo}</p>
-                      <p className="text-xs text-slate-500">{paso.texto}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-
-          <CanalesAtencion />
+      <main className="enroll-main">
+        <section className="enroll-heading">
+          <small>Proceso digital de inscripción</small>
+          <h1>Ficha de registro de postulantes</h1>
+          <p>Completa la información solicitada en tres etapas. Verifica los datos antes de confirmar el envío de tu ficha.</p>
         </section>
 
-        <section>
-          <motion.form
-            onSubmit={onSubmit}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="card relative overflow-hidden p-6 sm:p-8 lg:sticky lg:top-24"
-          >
-            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-navy via-navy-royal to-gold" />
-            <div className="mb-6">
-              <p className="eyebrow">Ficha de inscripción</p>
-              <h2 className="font-display text-2xl font-bold text-navy">Datos del postulante</h2>
-              <p className="mt-1 text-sm text-slate-500">Todos los campos son obligatorios.</p>
+        <div className="enroll-layout">
+          <form className="enroll-card enroll-card-main" onSubmit={step === 2 ? registrar : (event) => { event.preventDefault(); avanzar(); }}>
+            <div className="enroll-progress" aria-label="Progreso de inscripción">
+              {STEPS.map((title, index) => (
+                <div key={title} className={'enroll-progress-step ' + (index === step ? 'active' : index < step ? 'done' : '')}>
+                  <span>{index < step ? '✓' : '0' + (index + 1)}</span><strong>{title}</strong>
+                </div>
+              ))}
             </div>
 
-            <div className="mb-4">
-              <div className="mb-1.5 flex items-center justify-between">
-                <span className="label !mb-0">DNI del postulante</span>
-                <span className={cn('font-mono text-xs font-semibold num', form.dni.length === 8 ? 'text-emerald-600' : 'text-slate-400')}>
-                  {form.dni.length}/8
-                </span>
-              </div>
-              <div className="relative">
-                <IdCard className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={22} />
-                <input
-                  ref={dniRef}
-                  className={cn(
-                    'w-full rounded-2xl border-2 bg-white py-4 pl-14 pr-40 font-mono text-2xl font-semibold tracking-[0.3em] text-navy outline-none transition placeholder:tracking-normal placeholder:text-slate-300 num',
-                    consulta === 'ok' && 'border-emerald-400 bg-emerald-50/40',
-                    consulta === 'error' && 'border-red-300',
-                    consulta !== 'ok' && consulta !== 'error' && 'border-line focus:border-navy-royal focus:ring-4 focus:ring-navy-royal/10',
-                  )}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={8}
-                  placeholder="00000000"
-                  aria-label="DNI"
-                  value={form.dni}
-                  onChange={(event) => setCampo('dni', event.target.value.replace(/\D/g, '').slice(0, 8))}
-                  required
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <AnimatePresence mode="wait">
-                    {consulta === 'loading' ? (
-                      <motion.span key="l" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1.5 rounded-full bg-navy/5 px-3 py-1.5 text-xs font-semibold text-navy">
-                        <Loader2 size={14} className="animate-spin" /> Consultando
-                      </motion.span>
-                    ) : null}
-                    {consulta === 'ok' && verificado ? (
-                      <motion.span key="o" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
-                        <VerifiedSeal size={15} /> Verificado RENIEC
-                      </motion.span>
-                    ) : null}
-                  </AnimatePresence>
-                </span>
-              </div>
-            </div>
-
-            <AnimatePresence>
-              {consulta === 'error' ? (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div role="alert" className="mb-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                    <AlertCircle size={18} className="mt-0.5 shrink-0" />
-                    <div>
-                      <p className="font-semibold">No pudimos validar este DNI</p>
-                      <p className="text-red-700/90">{mensajeIdentidad} Revisa el número o completa tus nombres manualmente.</p>
-                    </div>
+            {step === 0 ? (
+              <section>
+                <h2 className="enroll-step-title">Identificación del postulante</h2>
+                <p className="enroll-step-copy">Ingresa tu documento y revisa los datos de identidad. Si el servicio de consulta no responde, podrás completar los nombres manualmente.</p>
+                <label className="block">
+                  <span className="label">Documento Nacional de Identidad (DNI)</span>
+                  <div className="relative">
+                    <IdCard size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input ref={dniRef} className="field !pl-12 font-mono !text-lg !tracking-[.18em]" inputMode="numeric" autoComplete="off" maxLength={8} placeholder="00000000" value={form.dni} onChange={(event) => updateField('dni', event.target.value)} required aria-describedby="dni-ayuda" />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-slate-400">{form.dni.length}/8</span>
                   </div>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <NameField label="Nombres" value={form.nombres} loading={consulta === 'loading'} locked={bloqueado} onChange={(v) => setCampo('nombres', v)} />
-              <NameField label="Apellidos" value={form.apellidos} loading={consulta === 'loading'} locked={bloqueado} onChange={(v) => setCampo('apellidos', v)} />
-            </div>
-
-            <label className="mt-4 block">
-              <span className="label">Colegio de procedencia</span>
-              <div className="relative">
-                <ColegioAutocomplete value={form.colegio} onChange={(valor) => setCampo('colegio', valor)} />
-              </div>
-            </label>
-
-            <label className="mt-4 block">
-              <span className="label">Celular (WhatsApp)</span>
-              <div className="flex rounded-xl border border-line bg-white transition focus-within:border-navy-royal focus-within:ring-4 focus-within:ring-navy-royal/10 hover:border-slate-300">
-                <span className="flex items-center gap-1.5 border-r border-line px-3 font-mono text-sm font-semibold text-slate-600 num">
-                  <WhatsAppIcon size={17} className="text-emerald-500" /> +51
-                </span>
-                <input
-                  className="w-full rounded-r-xl bg-transparent px-3 py-3 font-mono text-sm tracking-wider text-slate-800 outline-none placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 num"
-                  inputMode="numeric"
-                  maxLength={9}
-                  placeholder="9 dígitos, inicia con 9"
-                  value={form.celular}
-                  onChange={(e) => setCampo('celular', e.target.value.replace(/\D/g, '').slice(0, 9))}
-                  aria-invalid={Boolean(form.celular.length === 9 && mensajeCelular(form.celular))}
-                  required
-                />
-              </div>
-              {form.celular.length === 9 && mensajeCelular(form.celular) ? (
-                <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">{mensajeCelular(form.celular)}</p>
-              ) : null}
-            </label>
-
-            <label className="mt-4 block">
-              <span className="mb-1.5 flex items-center justify-between">
-                <span className="label !mb-0">Programa de estudio</span>
-                <span className="rounded-full bg-navy/5 px-2 py-0.5 text-[11px] font-semibold text-navy num">{programas.length} disponibles</span>
-              </span>
-              <div className="relative">
-                <GraduationCap className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <select className="field appearance-none" value={form.programaId} onChange={(e) => setCampo('programaId', e.target.value)} required>
-                  <option value="">Selecciona tu carrera</option>
-                  {programas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-                </select>
-              </div>
-            </label>
-
-            {sinConvocatoria ? (
-              <div className="mt-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                <AlertCircle size={16} /> La matrícula no está abierta en este momento.
-              </div>
+                  <span id="dni-ayuda" className="enroll-hint">El DNI debe contener exactamente ocho dígitos.</span>
+                </label>
+                {consulta === 'loading' && <p className="mt-4 flex items-center gap-2 text-xs font-bold text-blue-700"><Loader2 size={15} className="animate-spin" /> Consultando identidad…</p>}
+                {consulta === 'success' && <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs leading-6 text-emerald-800"><span className="flex items-center gap-2 font-extrabold"><BadgeCheck size={15} /> {verificado ? 'Identidad validada' : 'Consulta completada'}</span>{mensajeIdentidad}</div>}
+                {consulta === 'manual' && <div className="enroll-alert mt-4"><span className="flex items-center gap-2 font-extrabold"><CircleHelp size={15} /> Validación manual</span>{mensajeIdentidad}</div>}
+                <div className="enroll-field-grid mt-5">
+                  <NameInput label="Nombres" value={form.nombres} onChange={(value) => updateField('nombres', value)} locked={verificado} placeholder="Escribe tus nombres" />
+                  <NameInput label="Apellidos" value={form.apellidos} onChange={(value) => updateField('apellidos', value)} locked={verificado} placeholder="Escribe tus apellidos" />
+                </div>
+                {verificado && <p className="enroll-hint flex items-center gap-2"><LockKeyhole size={12} /> Los datos de identidad validados están protegidos contra edición.</p>}
+              </section>
             ) : null}
 
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              className="btn-gold mt-6 w-full !py-3.5 text-base"
-              type="submit"
-              disabled={enviando || sinConvocatoria}
-            >
-              {enviando ? <Loader2 className="animate-spin" size={19} /> : <BadgeCheck size={19} />}
-              {enviando ? 'Registrando…' : 'Registrar inscripción'}
-              {!enviando ? <ArrowRight size={18} /> : null}
-            </motion.button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-slate-400">
-              <ShieldCheck size={13} /> Tus datos se usan solo para el proceso de admisión del CNA.
-            </p>
-          </motion.form>
-        </section>
+            {step === 1 ? (
+              <section>
+                <h2 className="enroll-step-title">Información académica y contacto</h2>
+                <p className="enroll-step-copy">Indica la institución educativa donde culminaste tus estudios y selecciona el programa al que deseas postular.</p>
+                <label className="block">
+                  <span className="label">Colegio de procedencia</span>
+                  <ColegioAutocomplete value={form.colegio} onChange={(value) => updateField('colegio', value)} />
+                </label>
+                <label className="mt-5 block">
+                  <span className="label">Celular de contacto / WhatsApp</span>
+                  <div className="flex items-center rounded-xl border border-slate-200 bg-white focus-within:border-blue-600 focus-within:ring-4 focus-within:ring-blue-600/10">
+                    <span className="flex min-h-[48px] items-center gap-2 border-r border-slate-200 px-3 text-xs font-extrabold text-slate-600"><WhatsAppIcon size={17} /> +51</span>
+                    <input className="min-w-0 flex-1 bg-transparent px-3 py-3 font-mono text-sm tracking-wider outline-none" inputMode="numeric" autoComplete="tel-national" maxLength={9} placeholder="9 dígitos, inicia con 9" value={form.celular} onChange={(event) => updateField('celular', event.target.value.replace(/\D/g, '').slice(0, 9))} required />
+                  </div>
+                  {form.celular.length > 0 && mensajeCelular(form.celular) && <span className="mt-2 block text-xs font-bold text-red-600">{mensajeCelular(form.celular)}</span>}
+                </label>
+                <label className="mt-5 block">
+                  <span className="label">Programa de estudio</span>
+                  <select className="field" value={form.programaId} onChange={(event) => updateField('programaId', event.target.value)} required>
+                    <option value="">Selecciona un programa disponible</option>
+                    {programas.map((programa) => <option key={programa.id} value={programa.id}>{programa.nombre}</option>)}
+                  </select>
+                  {catalogoError && <span className="mt-2 block text-xs text-red-600">{catalogoError}</span>}
+                </label>
+                {!convocatoria && !catalogoCargando && <div className="enroll-alert mt-5">No se encontró una convocatoria activa dentro de su periodo de inscripción. El envío de fichas permanece deshabilitado.</div>}
+              </section>
+            ) : null}
+
+            {step === 2 ? (
+              <section>
+                <h2 className="enroll-step-title">Revisa tu información</h2>
+                <p className="enroll-step-copy">Confirma que todos los datos sean correctos. Al enviar, se registrará una solicitud en la convocatoria vigente.</p>
+                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                  {[
+                    ['DNI', form.dni], ['Nombres', form.nombres], ['Apellidos', form.apellidos],
+                    ['Colegio', form.colegio], ['Celular', '+51 ' + form.celular],
+                    ['Programa', programas.find((item) => String(item.id) === String(form.programaId))?.nombre || 'No seleccionado'],
+                    ['Convocatoria', convocatoria?.nombre || 'No disponible'],
+                  ].map(([label, value]) => <div key={label} className="grid grid-cols-[115px_1fr] gap-3 px-4 py-3 text-xs"><span className="font-bold text-slate-500">{label}</span><strong className="break-words text-slate-800">{value}</strong></div>)}
+                </div>
+              </section>
+            ) : null}
+
+            <div className="enroll-actions">
+              <button type="button" className="btn-ghost" onClick={step === 0 ? () => window.location.assign('/') : retroceder}>
+                <ArrowLeft size={15} /> {step === 0 ? 'Volver al portal' : 'Anterior'}
+              </button>
+              {step < 2 ? (
+                <button type="submit" className="btn-primary" disabled={catalogoCargando || (step === 1 && (!convocatoria || programas.length === 0))}>
+                  Continuar <ArrowRight size={15} />
+                </button>
+              ) : (
+                <button type="submit" className="btn-gold" disabled={enviando || !convocatoria}>
+                  {enviando ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                  {enviando ? 'Registrando ficha…' : 'Confirmar inscripción'}
+                </button>
+              )}
+            </div>
+          </form>
+
+          <aside className="enroll-card enroll-sidebar">
+            <span className="eyebrow">Resumen del proceso</span>
+            <h2 className="mt-2 text-lg font-extrabold text-navy">Información importante</h2>
+            <div className="mt-5 space-y-4">
+              <div className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600"><CalendarDays size={17} /></span><div><p className="text-xs font-extrabold text-slate-800">{convocatoria?.nombre || 'Convocatoria no disponible'}</p><p className="mt-1 text-[10px] leading-5 text-slate-500">{convocatoria ? 'Del ' + fecha(convocatoria.fechaInicio) + ' al ' + fecha(convocatoria.fechaFin) : 'No se confirmó un periodo de inscripción activo.'}</p></div></div>
+              <div className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600"><ShieldCheck size={17} /></span><div><p className="text-xs font-extrabold text-slate-800">Protección de información</p><p className="mt-1 text-[10px] leading-5 text-slate-500">Evita compartir tus datos y conserva el código de registro recibido.</p></div></div>
+              <div className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600"><CircleHelp size={17} /></span><div><p className="text-xs font-extrabold text-slate-800">¿Necesitas ayuda?</p><p className="mt-1 text-[10px] leading-5 text-slate-500">Comunícate con los canales de atención publicados por la institución.</p></div></div>
+            </div>
+            {catalogoError && <div className="enroll-alert mt-5">{catalogoError}</div>}
+            <div className="mt-6 border-t border-slate-100 pt-4 text-[10px] leading-6 text-slate-400">Todos los campos son obligatorios. La inscripción estará sujeta a las condiciones de la convocatoria vigente.</div>
+          </aside>
+        </div>
       </main>
-
-      <footer className="border-t border-line bg-white py-5 text-center text-xs text-slate-400">
-        © {new Date().getFullYear()} IESTP &quot;Andrés Avelino Cáceres Dorregaray&quot; · Centro de Nivelación Académica
-      </footer>
-
-      <ConstanciaModal open={Boolean(constancia)} inscripcion={constancia} onClose={nuevaInscripcion} onNueva={nuevaInscripcion} />
     </div>
-  );
-}
-
-function NameField({ label, value, loading, locked, onChange }) {
-  return (
-    <label className="block">
-      <span className="label flex items-center gap-1.5">
-        {label}
-        {locked ? <Lock size={12} className="text-emerald-600" /> : null}
-      </span>
-      <div className="relative">
-        <UserRound className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-400" size={18} />
-        {loading ? (
-          <div className="skeleton h-[46px] w-full rounded-xl" />
-        ) : (
-          <input
-            className={cn('field', locked && '!border-emerald-200 !bg-emerald-50/50 font-semibold text-navy')}
-            value={value}
-            readOnly={locked}
-            onChange={(e) => onChange(e.target.value)}
-            required
-            maxLength={120}
-          />
-        )}
-      </div>
-    </label>
   );
 }

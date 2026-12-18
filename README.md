@@ -1,299 +1,91 @@
-Plataforma Web de Gestión de Inscripciones y Admisión al Centro de Nivelación Académica (CNA)
-Instituto de Educación Superior Tecnológico Público “Andrés Avelino Cáceres Dorregaray”
+# Sistema Web CNA — IESTP “Andrés Avelino Cáceres Dorregaray”
 
-1. Descripción general del proyecto
-El proyecto consiste en desarrollar una plataforma web para automatizar el proceso de inscripción, registro y administración de aspirantes al Centro de Nivelación Académica (CNA) del IESTP “Andrés Avelino Cáceres Dorregaray”.
+## Alcance
 
-El sistema permitirá que los postulantes realicen su registro mediante un formulario digital, validando previamente sus datos personales a través del número de DNI y un servicio externo de consulta de identidad.
+Aplicación web para el registro público de postulantes y la administración institucional del Centro de Nivelación Académica. El frontend React se compila y se integra en el backend Spring Boot; la aplicación usa una base de datos compatible con MySQL (TiDB Cloud).
 
-Asimismo, contará con un módulo administrativo desde el cual el personal autorizado podrá supervisar las inscripciones, administrar las carreras o programas académicos, gestionar convocatorias y controlar los accesos de los usuarios.
+## Diagnóstico de disponibilidad
 
-2. Tecnologías y herramientas utilizadas
-La solución estará construida con tecnologías modernas que permitan garantizar un funcionamiento estable, seguro y escalable.
+El código público depende de tres datos de operación:
 
-Componente Tecnología
+- Al menos un programa activo en la tabla programas_estudio.
+- Una convocatoria con estado ACTIVA y fechas que incluyan la fecha actual de Perú.
+- Una conexión operativa con la base de datos.
 
-Interfaz web React 18 
+La página de inscripción no permite confirmar el envío cuando no hay programas o convocatoria vigente. Esa restricción es intencional: evita registrar una ficha sin una oferta académica válida.
 
-Herramienta de desarrollo Vite
+La carga inicial de programas, convocatoria y catálogo de colegios está implementada en DataInitializer y ColegioCatalogLoader, pero se encuentra desactivada por defecto. Para poblar un entorno vacío se debe habilitar APP_INITIALIZATION_ENABLED durante la preparación del entorno. La inicialización es idempotente respecto a los nombres de los programas y a la convocatoria CNA 2026-I; no reactiva convocatorias cerradas deliberadamente.
 
-Lenguaje frontend JavaScript
+La consulta automática de identidad requiere RENIEC_API_URL con el marcador {dni} y RENIEC_API_TOKEN. Cuando el proveedor no está configurado o no responde, el formulario permite completar nombres y apellidos manualmente. El DNI peruano debe contener ocho dígitos; el celular debe tener nueve dígitos e iniciar con 9.
 
-Estilos Tailwind CSS
+## Acceso administrativo seguro
 
-Backend Java 17 / Java 21
+La rama de rediseño no crea una cuenta administrativa con una contraseña fija. El administrador inicial se crea o recupera únicamente cuando el bootstrap se habilita con variables de entorno.
 
-Framework Spring Boot 3.4
+Variables:
 
-Base de datos MySQL 8
+- APP_BOOTSTRAP_ADMIN_ENABLED=true
+- APP_BOOTSTRAP_ADMIN_USERNAME=usuario administrador elegido
+- APP_BOOTSTRAP_ADMIN_PASSWORD=secreto único de al menos 12 caracteres y como máximo 72 bytes UTF-8
+- APP_BOOTSTRAP_ADMIN_ROTATE_PASSWORD=false
 
-Autenticación Spring Security y JWT
+Si no existe ningún administrador activo, el proceso crea la cuenta indicada y almacena la contraseña mediante BCrypt. Si la cuenta indicada ya existe y tiene ROLE_ADMIN, no cambia su contraseña salvo que APP_BOOTSTRAP_ADMIN_ROTATE_PASSWORD=true. Si existe otro administrador activo con un nombre diferente, el proceso se detiene para evitar crear una segunda cuenta privilegiada.
 
-Protección de contraseñas BCrypt
+Para recuperar una cuenta existente, primero consulte el nombre de usuario administrador con el script de diagnóstico. Configure el nombre exacto, una contraseña nueva segura y APP_BOOTSTRAP_ADMIN_ROTATE_PASSWORD=true durante una única ejecución. Después de validar el acceso, desactive APP_BOOTSTRAP_ADMIN_ENABLED y APP_BOOTSTRAP_ADMIN_ROTATE_PASSWORD. No guarde contraseñas en Git, README, tickets ni registros.
 
-Control de permisos RBAC
+## Preparación de la base de datos
 
-Consulta de identidad Decolecta - RENIEC
+La configuración de Hibernate usa ddl-auto=none para no alterar el esquema de producción automáticamente.
 
-Exportación de documentos Excel y PDF
+Antes de desplegar la versión que incorpora el seguimiento académico, haga un respaldo de TiDB Cloud y revise las columnas de la tabla inscripciones. La migración SQL que añade estado_academico, fecha_culminacion y codigo_certificado está en:
 
-3. Organización del sistema
-El proyecto se encuentra dividido en tres módulos principales:
+backend/database/migrations/001_inscripciones_estado_academico.sql
 
-Backend: contiene los servicios REST, controladores, lógica de negocio, acceso a datos, validaciones, seguridad y generación de reportes.
+Ejecute la migración una sola vez y solo si los tres campos no existen. El script incluye consultas previas y posteriores de verificación. También crea el índice único del código de certificado.
 
-Frontend: comprende el formulario de inscripción para postulantes y el entorno administrativo para la gestión institucional.
+Para revisar el estado de los catálogos, convocatoria, administradores y columnas sin modificar datos, ejecute:
 
-Documentación: almacena los diagramas, especificaciones funcionales, modelo de datos, manuales y documentación de pruebas.
+backend/database/diagnostico_tiidb.sql
 
-La arquitectura del backend sigue una separación por responsabilidades, utilizando las capas Controller, Service, Repository y Entity, aplicando principios SOLID para facilitar el mantenimiento y la ampliación del sistema.
+No se debe ejecutar el archivo de diagnóstico con una cuenta que tenga permisos de escritura como requisito; sus consultas son de solo lectura.
 
-4. Funcionalidades principales
-4.1. Módulo de inscripción pública
-Registro digital de nuevos postulantes.
+## Variables de entorno
 
-Validación de identidad mediante DNI.
+Además de las variables incluidas en .env.example, el entorno debe configurar DB_URL, DB_USERNAME, DB_PASSWORD y JWT_SECRET. La clave JWT debe ser única por entorno y tener al menos 32 bytes. No reutilice claves de desarrollo en Azure.
 
-Consulta de información personal mediante el servicio RENIEC.
+Para poblar datos iniciales en un entorno preparado:
 
-Selección del programa académico y convocatoria disponible.
+1. Configure APP_INITIALIZATION_ENABLED=true.
+2. Configure las variables de bootstrap del administrador.
+3. Inicie el backend y compruebe los registros de inicialización.
+4. Verifique GET /api/public/programas y GET /api/public/convocatoria.
+5. Ingrese al panel con la cuenta creada.
+6. Desactive APP_BOOTSTRAP_ADMIN_ENABLED y la rotación de contraseña. Una vez completada la carga inicial, APP_INITIALIZATION_ENABLED puede volver a false.
 
-Búsqueda dinámica de instituciones educativas de procedencia.
+En Azure App Service estas variables se configuran en la sección de configuración de la aplicación; no deben incorporarse al workflow ni al repositorio. Si ya existe una convocatoria cerrada o vencida, revise su vigencia y actualícela desde el módulo administrativo en vez de reactivarla de forma automática.
 
-Registro y almacenamiento de información en MySQL.
+## Ejecución local
 
-4.2. Módulo administrativo
-Visualización y administración de postulantes inscritos.
+Requisitos: Java 17, Maven, Node.js 22 y una base MySQL/TiDB de desarrollo.
 
-Gestión de programas académicos.
+1. Copie .env.example a .env y complete valores locales.
+2. Prepare el esquema de la base de datos.
+3. Ejecute el backend desde backend con Maven.
+4. Ejecute npm ci y npm run dev desde frontend.
+5. Abra el frontend en el puerto 5173.
 
-Creación y administración de convocatorias.
+Validaciones de CI:
 
-Administración de cuentas de usuario.
+- Frontend: npm ci y npm run build.
+- Backend: mvn -B -f backend/pom.xml -Djava.version=17 clean verify.
 
-Consulta de información estadística.
+El workflow “Validar y compilar CNA” valida el código y conserva el JAR como artefacto. La publicación en Azure es manual y requiere activar explícitamente deploy_to_azure=true.
 
-Generación de reportes en Excel y PDF.
+## Seguridad y límites operativos
 
-4.3. Administración de permisos
-El acceso a las funcionalidades estará condicionado por el perfil asignado a cada usuario.
-
-Rol Permisos
-
-ROLE_ADMIN Acceso completo a la administración.
-
-ROLE_OPERADOR Registro y gestión de inscripciones.
-
-ROLE_CONSULTA Visualización y consulta de información.
-
-5. Configuración del entorno de desarrollo
-Para ejecutar el proyecto localmente se requiere:
-
-Java JDK. Maven.
-
-Node.js y npm.
-
-MySQL 8. Git.
-
-Un editor de código como Visual Studio Code o IntelliJ IDEA.
-
-Preparación de la base de datos
-Crear una base de datos denominada cna_inscripciones en MySQL 8.
-
-Configuración de variables de entorno
-Copiar el archivo de configuración de ejemplo:
-
-
-bash
-cp .env.example .env
-Completar las variables con los valores correspondientes. Las credenciales y claves de seguridad deben permanecer fuera del código fuente.
-
-Entre las variables principales se encuentran:
-
-DB_PASSWORD
-
-JWT_SECRET
-
-RENIEC_API_TOKEN
-
-LOGO_INSTITUCION
-
-COLEGIOS_CSV
-
-Iniciar el servidor backend
-
-bash
-set -a && source .env && set +a
-cd backend
-mvn spring-boot:run
-Iniciar la aplicación frontend
-En una segunda terminal:
-
-
-bash
-cd frontend
-npm install
-npm run dev
-Finalmente, ingresar desde el navegador a:
-
-http://localhost:5173
-
-La aplicación utiliza Vite para redirigir las solicitudes /api hacia el servidor Spring Boot, que funciona en el puerto 8080.
-
-6. Seguridad y protección de información
-La plataforma incorpora mecanismos de protección para garantizar la confidencialidad e integridad de los datos registrados.
-
-Entre las medidas implementadas destacan:
-
-Autenticación mediante tokens JWT.
-
-Encriptación de contraseñas utilizando BCrypt.
-
-Restricción de funcionalidades según roles.
-
-Protección de endpoints mediante Spring Security.
-
-Consultas parametrizadas y especificaciones dinámicas para prevenir inyección SQL.
-
-Uso de variables de entorno para proteger credenciales y claves privadas.
-
-Validación de información recibida desde los formularios.
-
-7. Catálogo de instituciones educativas
-El sistema incorpora un buscador de colegios de procedencia que facilita el llenado del formulario de inscripción.
-
-Su funcionamiento permite:
-
-Buscar instituciones mientras se escribe el nombre.
-
-Iniciar la búsqueda con un mínimo de tres caracteres.
-
-Ignorar diferencias entre mayúsculas, minúsculas y tildes.
-
-Mostrar coincidencias mediante un servicio REST.
-
-El endpoint utilizado es:
-
-
-http
-GET /api/public/colegios?q=jorge
-Los registros se obtienen inicialmente desde un archivo CSV ubicado en:
-
-
-text
-backend/src/main/resources/colegios/colegios.csv
-Para trabajar con información oficial, se puede descargar el padrón de instituciones educativas del MINEDU desde el portal de datos abiertos del Estado peruano y adaptarlo al siguiente formato:
-
-
-text
-codigo_modular;nombre;distrito;gestion
-El archivo debe estar codificado en UTF-8 y utilizar el punto y coma como separador.
-
-8. Generación de reportes institucionales
-La plataforma permite descargar información de los postulantes en formatos Excel y PDF.
-
-Para desarrollar esta funcionalidad se utiliza el patrón de diseño Strategy, permitiendo separar los mecanismos de exportación y facilitar la incorporación de nuevos formatos.
-
-Los documentos generados pueden incorporar el logotipo institucional mediante la variable LOGO_INSTITUCION. En caso de no encontrarse una imagen oficial, se utilizará una imagen alternativa del CNA.
-
-9. Documentación y productos entregables
-La carpeta docs/ reúne los documentos técnicos y funcionales elaborados durante el desarrollo.
-
-N.º
-
-Producto Ubicación 1
-
-Especificación de requisitos funcionales
-
-docs/requerimientos.md 2
-
-Modelado de casos de uso
-
-docs/casos_de_uso.mmd 3
-
-Diagrama de clases del sistema
-
-docs/diagrama_clases.mmd 4
-
-Diseño de arquitectura
-
-docs/arquitectura_capas.mmd 5
-
-Diagrama entidad-relación
-
-docs/modelo_er.mmd 6
-
-Aplicación web
-
-frontend/ 7
-
-Servicios REST y lógica empresarial
-
-backend/ 8
-
-Implementación de seguridad y roles
-
-backend/src/main/java/pe/edu/aacd/cna/security/ 9
-
-Estructura y registros iniciales de MySQL
-
-docs/schema_mysql.sql 10
-
-Guías de instalación y utilización
-
-docs/manual_tecnico.md, docs/manual_usuario.md 11
-
-Casos y procedimientos de prueba
-
-docs/plan_pruebas_funcionales.md 12
-
-Verificación de compilación
-
-Maven y npm
-
-10. Pruebas y validación del proyecto
-Antes de considerar terminada la aplicación, se deben ejecutar pruebas para comprobar el correcto funcionamiento de sus componentes.
-
-Backend:
-
-
-bash
-cd backend
-mvn test
-mvn clean package -DskipTests
-Frontend:
-
-
-bash
-cd frontend
-npm install
-npm run build
-Estas verificaciones permiten identificar errores en las pruebas automatizadas, comprobar la compilación del backend y validar la generación de la versión de producción del frontend.
-
-11. Incorporación del padrón oficial del MINEDU
-Para reemplazar los datos demostrativos por información oficial de instituciones educativas, se seguirá este procedimiento:
-
-Descargar el padrón educativo desde el portal nacional de datos abiertos.
-
-Guardar el documento en formato CSV.
-
-Ejecutar el conversor disponible en la carpeta de scripts del backend.
-
-
-powershell
-.\scripts\convertir-padron-minedu.ps1 -Origen "RUTA\padron.csv"
-Comprobar que el archivo resultante tenga los campos requeridos.
-
-Limpiar los registros anteriores de la tabla de colegios.
-
-Reiniciar el servicio backend para cargar el nuevo catálogo.
-
-El procesamiento contempla conservar únicamente las instituciones correspondientes al nivel secundario y eliminar registros duplicados.
-
-12. Implementación y despliegue en Azure
-El sistema contempla su implementación en Microsoft Azure, donde se alojará el backend y se configurarán los recursos necesarios para su funcionamiento.
-
-La configuración del despliegue, los parámetros de conexión, así como los procedimientos para detener, iniciar o reanudar los servicios, se encuentran descritos en el manual técnico del proyecto.
-
-Documento de referencia: docs/manual_tecnico.md.
-
+- No se crean credenciales predeterminadas ni cuentas administrativas con contraseñas fijas.
+- Las contraseñas de usuario se almacenan con BCrypt.
+- Las rutas /api/admin/** requieren JWT y el rol adecuado.
+- Las consultas públicas de inscripción no requieren autenticación, pero sí validan campos y reglas de negocio.
+- No se ejecutan migraciones ni escrituras sobre TiDB desde GitHub Actions.
+- El éxito de una compilación no acredita por sí solo que TiDB, las variables de entorno o el proveedor de identidad estén disponibles.

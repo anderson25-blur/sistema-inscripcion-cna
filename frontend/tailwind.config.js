@@ -1,47 +1,36 @@
-
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
-        navy: {
-          DEFAULT: '#0B1F3A',
-          deep: '#081629',
-          mid: '#122D54',
-          royal: '#1D4ED8',
-        },
-        gold: {
-          DEFAULT: '#D97706',
-          soft: '#F59E0B',
-          pale: '#FEF3C7',
-        },
-        wine: {
-          DEFAULT: '#9F1239',
-          dark: '#881337',
-        },
-        mist: '#F8FAFC',
-        line: '#E2E8F0',
+        navy: { DEFAULT: '#17232A', deep: '#111B20', mid: '#24352E', royal: '#52685C' },
+        gold: { DEFAULT: '#E8795B', soft: '#D9F078', pale: '#F1F3E5' },
+        wine: { DEFAULT: '#64748B', dark: '#475569' },
+        mist: '#F2F0E7',
+        line: '#D8D8CB',
+        parchment: '#FFFEF9',
+        moss: '#52685C',
+        clay: '#E8795B',
+        ink: '#17232A',
       },
       fontFamily: {
-        display: ['Manrope', 'sans-serif'],
-        sans: ['DM Sans', 'sans-serif'],
-        mono: ['Space Mono', 'monospace'],
+        display: ['Space Grotesk', 'DM Sans', 'Segoe UI', 'sans-serif'],
+        sans: ['DM Sans', 'Segoe UI', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'Consolas', 'monospace'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(11, 31, 58, 0.04), 0 12px 32px -18px rgba(11, 31, 58, 0.28)',
-        lift: '0 24px 60px -28px rgba(11, 31, 58, 0.55)',
-        glow: '0 10px 30px -10px rgba(217, 119, 6, 0.6)',
+        card: '0 8px 28px rgba(15, 32, 51, 0.06), 0 2px 6px rgba(15, 32, 51, 0.04)',
+        lift: '0 24px 64px -34px rgba(9, 22, 37, 0.32)',
+        glow: '0 12px 28px -14px rgba(232, 121, 91, 0.32)',
+        warm: '0 12px 36px -22px rgba(82, 117, 106, 0.24)',
       },
       keyframes: {
-        shimmer: {
-          '0%': { backgroundPosition: '-200% 0' },
-          '100%': { backgroundPosition: '200% 0' },
-        },
+        shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
         'pulse-ring': {
-          '0%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0.55)' },
-          '70%': { boxShadow: '0 0 0 8px rgba(245, 158, 11, 0)' },
-          '100%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0)' },
+          '0%': { boxShadow: '0 0 0 0 rgba(217, 154, 93, 0.38)' },
+          '70%': { boxShadow: '0 0 0 8px rgba(217, 154, 93, 0)' },
+          '100%': { boxShadow: '0 0 0 0 rgba(217, 154, 93, 0)' },
         },
       },
       animation: {

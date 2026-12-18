@@ -5,39 +5,36 @@ import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import pe.edu.aacd.cna.entity.Convocatoria;
 import pe.edu.aacd.cna.entity.ProgramaEstudio;
-import pe.edu.aacd.cna.entity.Usuario;
 import pe.edu.aacd.cna.entity.enums.EstadoConvocatoria;
-import pe.edu.aacd.cna.entity.enums.RolUsuario;
 import pe.edu.aacd.cna.repository.ConvocatoriaRepository;
 import pe.edu.aacd.cna.repository.ProgramaEstudioRepository;
-import pe.edu.aacd.cna.repository.UsuarioRepository;
 
+/**
+ * Inicializador opcional para entornos desechables o de desarrollo.
+ * Se ejecuta únicamente con APP_INITIALIZATION_ENABLED=true.
+ * No crea cuentas administrativas ni modifica datos por defecto.
+ */
 @Component
+@ConditionalOnProperty(prefix = "app.initialization", name = "enabled", havingValue = "true")
 public class DataInitializer implements CommandLineRunner {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DataInitializer.class);
 
     private final ProgramaEstudioRepository programaEstudioRepository;
     private final ConvocatoriaRepository convocatoriaRepository;
-    private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(
             ProgramaEstudioRepository programaEstudioRepository,
-            ConvocatoriaRepository convocatoriaRepository,
-            UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder
+            ConvocatoriaRepository convocatoriaRepository
     ) {
         this.programaEstudioRepository = programaEstudioRepository;
         this.convocatoriaRepository = convocatoriaRepository;
-        this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -45,12 +42,10 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         sembrarProgramas();
         sembrarConvocatoria();
-        sembrarUsuarios();
         LOGGER.info(
-                "Datos iniciales CNA verificados: {} programas, {} convocatorias, {} usuarios.",
+                "Inicialización explícita CNA completada: {} programas y {} convocatorias.",
                 programaEstudioRepository.count(),
-                convocatoriaRepository.count(),
-                usuarioRepository.count()
+                convocatoriaRepository.count()
         );
     }
 
@@ -78,9 +73,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void crearPrograma(String nombre, String descripcion) {
-        if (programaEstudioRepository.findByNombreIgnoreCase(nombre).isPresent()) {
-            return;
-        }
+        if (programaEstudioRepository.findByNombreIgnoreCase(nombre).isPresent()) return;
         ProgramaEstudio programa = new ProgramaEstudio();
         programa.setNombre(nombre);
         programa.setDescripcion(descripcion);
@@ -89,31 +82,12 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void sembrarConvocatoria() {
-        if (convocatoriaRepository.existsByNombreIgnoreCase("CNA 2026-I")) {
-            return;
-        }
+        if (convocatoriaRepository.existsByNombreIgnoreCase("CNA 2026-I")) return;
         Convocatoria convocatoria = new Convocatoria();
         convocatoria.setNombre("CNA 2026-I");
         convocatoria.setFechaInicio(LocalDate.of(2026, 1, 5));
         convocatoria.setFechaFin(LocalDate.of(2027, 3, 31));
         convocatoria.setEstado(EstadoConvocatoria.ACTIVA);
         convocatoriaRepository.save(convocatoria);
-    }
-
-    private void sembrarUsuarios() {
-        crearUsuario("admin", "AdminCna2026*", RolUsuario.ROLE_ADMIN);
-
-    }
-
-    private void crearUsuario(String username, String rawPassword, RolUsuario rol) {
-        if (usuarioRepository.findByUsuario(username).isPresent()) {
-            return;
-        }
-        Usuario usuario = new Usuario();
-        usuario.setUsuario(username);
-        usuario.setPassword(passwordEncoder.encode(rawPassword));
-        usuario.setRol(rol);
-        usuario.setEstado(true);
-        usuarioRepository.save(usuario);
     }
 }

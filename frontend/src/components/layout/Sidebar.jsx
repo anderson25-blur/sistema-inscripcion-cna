@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
-import { ChevronsLeft, ChevronsRight, X } from 'lucide-react';
+import {
+  ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, DoorOpen, X,
+} from 'lucide-react';
 import InstitutionalLogo from '../common/InstitutionalLogo';
 import { permissionsFor, ROLE_LABELS } from '../../config/rolePermissions';
 import { useAuth } from '../../context/AuthContext';
@@ -14,31 +16,39 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
   const sections = [...new Set(links.map((link) => link.section))];
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-navy text-white">
-      <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-navy-royal/30 blur-3xl" />
-      <div className={cn('relative flex items-center gap-3 border-b border-white/10 py-5', collapsed ? 'justify-center px-3' : 'px-5')}>
-        <InstitutionalLogo className="h-11 w-11 shrink-0 rounded-full bg-white p-0.5 ring-2 ring-gold/60" />
+    <div className="admin-sidebar relative flex h-full flex-col overflow-hidden">
+      <div className="admin-sidebar-brand flex min-h-[94px] items-center gap-3 px-5 py-5">
+        <InstitutionalLogo className="h-12 w-12 shrink-0 rounded-2xl bg-[#F7EEE5] p-1.5 shadow-lg" />
         {!collapsed ? (
           <div className="min-w-0">
-            <p className="font-display text-lg font-bold leading-tight tracking-wide">CNA <span className="text-gold-soft">2026</span></p>
-            <p className="truncate text-xs text-white/60">IESTP A. A. Cáceres Dorregaray</p>
+            <p className="font-display text-[25px] font-semibold leading-none tracking-tight text-[#FFFFFF]">
+              ATLAS<span className="text-[#D99A5D]">/</span>
+            </p>
+            <p className="mt-2 max-w-[160px] text-[9px] font-bold uppercase leading-4 tracking-[.13em] text-white/50">
+              Centro de Nivelación Académica
+            </p>
           </div>
         ) : null}
         {onClose ? (
-          <button type="button" className="ml-auto rounded-lg p-1.5 text-white/70 hover:bg-white/10" onClick={onClose} aria-label="Cerrar menú">
+          <button type="button" className="ml-auto rounded-lg p-2 text-white/65 hover:bg-white/10" onClick={onClose} aria-label="Cerrar menú">
             <X size={18} />
           </button>
         ) : null}
       </div>
 
-      <nav className="relative flex-1 space-y-5 overflow-y-auto px-3 py-5">
+      {!collapsed ? (
+        <div className="mx-4 mt-5 rounded-xl border border-white/10 bg-white/[.045] px-3 py-3">
+          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#D99A5D]">Punto de control</p>
+          <p className="mt-1 text-xs font-semibold text-white/85">Operación académica</p>
+        </div>
+      ) : null}
+
+      <nav className="relative flex-1 space-y-6 overflow-y-auto px-3 py-6">
         {sections.map((section) => (
           <div key={section}>
             {!collapsed ? (
-              <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">{section}</p>
-            ) : (
-              <div className="mx-auto mb-2 h-px w-6 bg-white/15" />
-            )}
+              <p className="mb-2 px-3 text-[9px] font-extrabold uppercase tracking-[.2em] text-white/35">{section}</p>
+            ) : <div className="mx-auto mb-2 h-px w-7 bg-white/15" />}
             <div className="space-y-1">
               {links.filter((link) => link.section === section).map((link) => {
                 const Icon = link.icon;
@@ -49,23 +59,14 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
                     onClick={onNavigate}
                     title={collapsed ? link.label : undefined}
                     className={({ isActive }) => cn(
-                      'group relative flex items-center gap-3 rounded-xl py-2.5 text-sm font-medium transition',
-                      collapsed ? 'justify-center px-0' : 'px-3',
-                      isActive ? 'bg-white/10 text-white' : 'text-white/65 hover:bg-white/5 hover:text-white',
+                      'admin-sidebar-link',
+                      collapsed && 'justify-center px-0',
+                      isActive && 'active',
                     )}
                   >
-                    {({ isActive }) => (
-                      <>
-                        {isActive ? (
-                          <motion.span
-                            layoutId={onClose ? 'nav-indicator-mobile' : 'nav-indicator'}
-                            className="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-gold-soft shadow-[0_0_12px_rgba(245,158,11,0.8)]"
-                          />
-                        ) : null}
-                        <Icon size={19} className={cn('shrink-0', isActive ? 'text-gold-soft' : 'text-white/60 group-hover:text-white')} />
-                        {!collapsed ? <span className="truncate">{link.label}</span> : null}
-                      </>
-                    )}
+                    <Icon size={18} strokeWidth={1.85} className="shrink-0" />
+                    {!collapsed ? <span className="truncate">{link.label}</span> : null}
+                    {!collapsed && link.key === 'dashboard' ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#D99A5D]" /> : null}
                   </NavLink>
                 );
               })}
@@ -74,21 +75,30 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
         ))}
       </nav>
 
-      <div className="relative border-t border-white/10 p-3">
+      <div className="border-t border-white/10 p-3">
         {!collapsed ? (
-          <div className="mb-2 rounded-xl bg-white/5 px-3 py-2.5">
-            <p className="truncate text-sm font-semibold">{user?.usuario}</p>
-            <p className="text-xs text-gold-soft">{ROLE_LABELS[user?.rol] || user?.rol}</p>
+          <div className="mb-2 flex items-center gap-3 rounded-xl bg-white/[.055] px-3 py-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#B9783D] font-display text-sm font-bold text-white">
+              {(user?.usuario || 'C').slice(0, 1).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-white">{user?.usuario}</p>
+              <p className="mt-0.5 truncate text-[10px] text-[#E5AE8E]">{ROLE_LABELS[user?.rol] || user?.rol}</p>
+            </div>
           </div>
         ) : null}
+        <a href="/" target="_blank" rel="noopener noreferrer" className={cn('admin-sidebar-link mb-1', collapsed && 'justify-center px-0')}>
+          <DoorOpen size={17} />
+          {!collapsed ? <><span>Ver portal público</span><ArrowUpRight size={13} className="ml-auto" /></> : null}
+        </a>
         {onToggle ? (
           <button
             type="button"
             onClick={onToggle}
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold text-white/60 transition hover:bg-white/5 hover:text-white"
+            className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[10px] font-bold uppercase tracking-[.13em] text-white/40 transition hover:bg-white/5 hover:text-white/80"
             aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'}
           >
-            {collapsed ? <ChevronsRight size={16} /> : <><ChevronsLeft size={16} /> Contraer</>}
+            {collapsed ? <ChevronRight size={16} /> : <><ChevronLeft size={16} /> Reducir menú</>}
           </button>
         ) : null}
       </div>
@@ -101,7 +111,7 @@ export default function Sidebar({ open, onClose, collapsed, onToggle }) {
     <>
       <motion.aside
         className="fixed inset-y-0 left-0 z-30 hidden lg:block"
-        animate={{ width: collapsed ? 84 : 272 }}
+        animate={{ width: collapsed ? 88 : 270 }}
         transition={{ type: 'spring', stiffness: 320, damping: 34 }}
       >
         <SidebarContent collapsed={collapsed} onToggle={onToggle} />
@@ -111,17 +121,13 @@ export default function Sidebar({ open, onClose, collapsed, onToggle }) {
         {open ? (
           <>
             <motion.div
-              className="fixed inset-0 z-40 bg-navy-deep/60 backdrop-blur-sm lg:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 bg-[#0B1523]/65 backdrop-blur-sm lg:hidden"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={onClose}
             />
             <motion.aside
-              className="fixed inset-y-0 left-0 z-50 w-72 shadow-2xl lg:hidden"
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
+              className="fixed inset-y-0 left-0 z-50 w-[286px] shadow-2xl lg:hidden"
+              initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 36 }}
             >
               <SidebarContent onNavigate={onClose} onClose={onClose} />

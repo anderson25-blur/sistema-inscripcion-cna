@@ -1,12 +1,29 @@
 import axios from 'axios';
 
+function readStoredToken() {
+  try {
+    return localStorage.getItem('cna_token');
+  } catch {
+    return null;
+  }
+}
+
+function clearStoredSession() {
+  try {
+    localStorage.removeItem('cna_token');
+    localStorage.removeItem('cna_user');
+  } catch {
+    // No se interrumpe el manejo HTTP si el navegador bloquea el almacenamiento.
+  }
+}
+
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '',
   headers: { Accept: 'application/json' },
 });
 
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('cna_token');
+  const token = readStoredToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -19,8 +36,7 @@ apiClient.interceptors.response.use(
     const status = error?.response?.status;
     const url = error?.config?.url || '';
     if (status === 401 && !url.includes('/api/auth/login')) {
-      localStorage.removeItem('cna_token');
-      localStorage.removeItem('cna_user');
+      clearStoredSession();
       if (!window.location.pathname.startsWith('/login')) {
         window.location.assign('/login');
       }
@@ -35,7 +51,7 @@ export function errorMessage(error, fallback = 'Ocurrió un error inesperado.') 
     const first = Object.values(data.fieldErrors).find(Boolean);
     if (first) return first;
   }
-  return data?.message || fallback;
+  return data?.message || error?.message || fallback;
 }
 
 export default apiClient;

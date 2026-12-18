@@ -20,6 +20,45 @@ export async function actualizar(id, payload) {
   return data;
 }
 
+export async function iniciarPrograma(id) {
+  const { data } = await apiClient.patch(`/api/admin/inscripciones/${id}/iniciar-programa`);
+  return data;
+}
+
+export async function culminar(id) {
+  const { data } = await apiClient.patch(`/api/admin/inscripciones/${id}/culminar`);
+  return data;
+}
+
+export async function descargarCertificado(id) {
+  try {
+    const response = await apiClient.get(`/api/admin/inscripciones/${id}/certificado`, {
+      responseType: 'blob',
+    });
+    const disposition = response.headers['content-disposition'] || '';
+    const match = disposition.match(/filename="([^"]+)"/);
+    const filename = match?.[1] || 'certificado-academico.pdf';
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    if (error.response?.data instanceof Blob) {
+      const text = await error.response.data.text();
+      try {
+        error.response.data = JSON.parse(text);
+      } catch {
+        error.response.data = { message: 'No se pudo descargar el certificado académico.' };
+      }
+    }
+    throw error;
+  }
+}
+
 export async function anular(id) {
   const { data } = await apiClient.patch(`/api/admin/inscripciones/${id}/anular`);
   return data;

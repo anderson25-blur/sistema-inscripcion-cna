@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +37,8 @@ import pe.edu.aacd.cna.service.impl.InscripcionPublicaServiceImpl;
 
 @ExtendWith(MockitoExtension.class)
 class InscripcionPublicaServiceTest {
+
+    private static final ZoneId ZONA_HORARIA_INSTITUCIONAL = ZoneId.of("America/Lima");
 
     @Mock
     private PostulanteRepository postulanteRepository;
@@ -139,7 +142,7 @@ class InscripcionPublicaServiceTest {
     @Test
     void rechazaInscripcionFueraDelPeriodo() {
         Convocatoria convocatoria = convocatoriaVigente();
-        convocatoria.setFechaFin(LocalDate.now().minusDays(1));
+        convocatoria.setFechaFin(LocalDate.now(ZONA_HORARIA_INSTITUCIONAL).minusDays(1));
         when(convocatoriaRepository.findFirstByEstadoAndFechaInicioLessThanEqualAndFechaFinGreaterThanEqualOrderByFechaInicioDesc(any(), any(), any()))
                 .thenReturn(Optional.of(convocatoria));
 
@@ -178,8 +181,9 @@ class InscripcionPublicaServiceTest {
         Convocatoria convocatoria = new Convocatoria();
         convocatoria.setId(1L);
         convocatoria.setNombre("CNA 2026-I");
-        convocatoria.setFechaInicio(LocalDate.now().minusDays(10));
-        convocatoria.setFechaFin(LocalDate.now().plusDays(30));
+        LocalDate hoy = LocalDate.now(ZONA_HORARIA_INSTITUCIONAL);
+        convocatoria.setFechaInicio(hoy.minusDays(10));
+        convocatoria.setFechaFin(hoy.plusDays(30));
         convocatoria.setEstado(EstadoConvocatoria.ACTIVA);
         return convocatoria;
     }

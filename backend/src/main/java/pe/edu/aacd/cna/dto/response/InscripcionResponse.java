@@ -13,6 +13,9 @@ public record InscripcionResponse(
         Long programaId,
         String programa,
         Long convocatoriaId,
-        String convocatoria
+        String convocatoria,
+        String estadoAcademico,
+        String fechaCulminacion,
+        String codigoCertificado
 ) {
 }

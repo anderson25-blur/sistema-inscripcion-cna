@@ -11,6 +11,7 @@ export const rolePermissions = {
     canAnular: true,
     canDelete: true,
     canExport: true,
+    canCertify: true,
   },
   ROLE_OPERADOR: {
     pages: ['dashboard', 'inscripciones'],
@@ -18,6 +19,7 @@ export const rolePermissions = {
     canAnular: true,
     canDelete: false,
     canExport: true,
+    canCertify: false,
   },
   ROLE_CONSULTA: {
     pages: ['dashboard', 'inscripciones'],
@@ -25,6 +27,7 @@ export const rolePermissions = {
     canAnular: false,
     canDelete: false,
     canExport: true,
+    canCertify: false,
   },
 };
 
@@ -35,5 +38,6 @@ export function permissionsFor(rol) {
     canAnular: false,
     canDelete: false,
     canExport: false,
+    canCertify: false,
   };
 }

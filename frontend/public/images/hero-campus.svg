@@ -1,51 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-labelledby="t" preserveAspectRatio="xMidYMid slice">
-  <title id="t">Ilustración del campus del instituto al amanecer</title>
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0B1F3A"/>
-      <stop offset="0.55" stop-color="#1D4ED8"/>
-      <stop offset="1" stop-color="#F59E0B"/>
-    </linearGradient>
-    <linearGradient id="bld" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F8FAFC"/>
-      <stop offset="1" stop-color="#CBD5E1"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="360" fill="url(#sky)"/>
-  <circle cx="610" cy="250" r="70" fill="#FCD34D" opacity="0.85"/>
-  <path d="M0 250l90-70 70 40 110-100 120 90 90-60 120 80 90-50 110 70v110H0z" fill="#122D54" opacity="0.75"/>
-  <path d="M0 280l120-50 110 30 140-60 130 50 110-30 190 60v80H0z" fill="#0B1F3A" opacity="0.85"/>
-  <g transform="translate(230 170)">
-    <rect x="0" y="40" width="340" height="120" fill="url(#bld)"/>
-    <path d="M-16 44L170 -10 356 44z" fill="#D97706"/>
-    <rect x="140" y="0" width="60" height="40" fill="#F8FAFC"/>
-    <rect x="154" y="10" width="32" height="22" fill="#1D4ED8"/>
-    <g fill="#122D54">
-      <rect x="22" y="64" width="34" height="26" rx="3"/>
-      <rect x="72" y="64" width="34" height="26" rx="3"/>
-      <rect x="234" y="64" width="34" height="26" rx="3"/>
-      <rect x="284" y="64" width="34" height="26" rx="3"/>
-      <rect x="22" y="108" width="34" height="26" rx="3"/>
-      <rect x="72" y="108" width="34" height="26" rx="3"/>
-      <rect x="234" y="108" width="34" height="26" rx="3"/>
-      <rect x="284" y="108" width="34" height="26" rx="3"/>
-    </g>
-    <rect x="140" y="88" width="60" height="72" fill="#0B1F3A"/>
-    <rect x="168" y="88" width="4" height="72" fill="#F59E0B"/>
-    <g fill="#E2E8F0">
-      <rect x="124" y="44" width="10" height="116"/>
-      <rect x="206" y="44" width="10" height="116"/>
-    </g>
-  </g>
-  <rect y="330" width="800" height="30" fill="#081629"/>
-  <g fill="#065F46">
-    <circle cx="150" cy="315" r="26"/>
-    <circle cx="190" cy="322" r="18"/>
-    <circle cx="640" cy="316" r="24"/>
-    <circle cx="676" cy="324" r="16"/>
-  </g>
-  <g fill="#FFFFFF" opacity="0.7">
-    <circle cx="80" cy="50" r="1.6"/><circle cx="160" cy="80" r="1.2"/><circle cx="300" cy="40" r="1.4"/>
-    <circle cx="460" cy="60" r="1.2"/><circle cx="720" cy="40" r="1.6"/><circle cx="560" cy="90" r="1"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Campus educativo con arquitectura de arcos</title>
+<desc id="desc">Ilustración editorial en terracota, grafito y crema de un campus de educación superior junto a un paisaje andino.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#F8EADF"/><stop offset="1" stop-color="#D9A58A"/></linearGradient>
+ <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#D77D5B"/><stop offset="1" stop-color="#9B4D3B"/></linearGradient>
+ <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8E936C"/><stop offset="1" stop-color="#4F5B43"/></linearGradient>
+ <pattern id="grain" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".6" fill="#30252B" opacity=".07"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1260" cy="170" r="91" fill="#F3C59F" opacity=".8"/>
+<path d="M0 440 Q180 240 360 415 Q540 205 760 410 Q960 240 1130 405 Q1310 270 1600 415 V690 H0Z" fill="#8C9275"/>
+<path d="M0 520 Q240 350 450 515 Q670 350 880 520 Q1150 355 1380 515 Q1500 450 1600 475 V720 H0Z" fill="#687357"/>
+<path d="M150 288 H1460 V680 H150Z" fill="url(#wall)"/>
+<path d="M110 292 L800 160 L1500 292Z" fill="#49363E"/>
+<path d="M170 326 H1440 V368 H170Z" fill="#F0D8C5"/>
+<g fill="#34272E">
+ <rect x="218" y="410" width="245" height="255" rx="4"/>
+ <rect x="515" y="410" width="245" height="255" rx="4"/>
+ <rect x="812" y="410" width="245" height="255" rx="4"/>
+ <rect x="1109" y="410" width="245" height="255" rx="4"/>
+</g>
+<g fill="#D88A68">
+ <path d="M235 665 V515 A105 105 0 0 1 445 515 V665Z"/>
+ <path d="M532 665 V515 A105 105 0 0 1 742 515 V665Z"/>
+ <path d="M829 665 V515 A105 105 0 0 1 1039 515 V665Z"/>
+ <path d="M1126 665 V515 A105 105 0 0 1 1336 515 V665Z"/>
+</g>
+<g fill="#F4E7D8">
+ <path d="M270 665 V528 A70 70 0 0 1 410 528 V665Z"/>
+ <path d="M567 665 V528 A70 70 0 0 1 707 528 V665Z"/>
+ <path d="M864 665 V528 A70 70 0 0 1 1004 528 V665Z"/>
+ <path d="M1161 665 V528 A70 70 0 0 1 1301 528 V665Z"/>
+</g>
+<rect y="678" width="1600" height="222" fill="url(#ground)"/>
+<path d="M510 900 L690 680 H915 L1095 900Z" fill="#E6D8C5"/>
+<path d="M790 680 L800 900" stroke="#B9A68E" stroke-width="5" stroke-dasharray="18 15"/>
+<g fill="#343C2D"><circle cx="80" cy="630" r="110"/><circle cx="1450" cy="610" r="125"/><circle cx="1370" cy="585" r="75"/></g>
+<g fill="#77805B"><circle cx="70" cy="595" r="75"/><circle cx="1460" cy="570" r="86"/><circle cx="1370" cy="555" r="56"/></g>
+<g fill="#51463B"><rect x="65" y="650" width="25" height="140"/><rect x="1440" y="645" width="25" height="150"/></g>
+<g transform="translate(560 695)"><circle cx="0" cy="0" r="23" fill="#9B664F"/><path d="M-23 -6Q0 -35 24 -6L19 4H-18Z" fill="#30252B"/><path d="M-29 27Q0 13 29 27L38 122H-37Z" fill="#77805B"/><path d="M-17 120L-23 190H-5L7 124Z" fill="#49363E"/><path d="M8 124L22 190H40L27 120Z" fill="#49363E"/><rect x="20" y="54" width="36" height="48" rx="4" fill="#E7B58B" transform="rotate(-12 20 54)"/></g>
+<g transform="translate(1040 700)"><circle cx="0" cy="0" r="23" fill="#B57959"/><path d="M-23 -7Q0 -36 23 -6L20 5H-19Z" fill="#21191E"/><path d="M-29 27Q0 12 29 27L38 122H-37Z" fill="#F0E4D5"/><path d="M-17 120L-23 190H-5L7 124Z" fill="#49363E"/><path d="M8 124L22 190H40L27 120Z" fill="#49363E"/><rect x="-52" y="52" width="34" height="48" rx="4" fill="#C45D43" transform="rotate(10 -52 52)"/></g>
+<rect width="1600" height="900" fill="url(#grain)"/>
 </svg>
