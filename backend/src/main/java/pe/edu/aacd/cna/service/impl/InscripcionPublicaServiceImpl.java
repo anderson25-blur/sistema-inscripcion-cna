@@ -1,9 +1,8 @@
 package pe.edu.aacd.cna.service.impl;
 
-import java.time.ZoneId;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -32,6 +31,8 @@ import pe.edu.aacd.cna.validation.CelularPeruano;
 @Service
 public class InscripcionPublicaServiceImpl implements InscripcionPublicaService {
 
+    private static final ZoneId ZONA_HORARIA_INSTITUCIONAL = ZoneId.of("America/Lima");
+
     private final PostulanteRepository postulanteRepository;
     private final ProgramaEstudioRepository programaEstudioRepository;
     private final ConvocatoriaRepository convocatoriaRepository;
@@ -56,10 +57,10 @@ public class InscripcionPublicaServiceImpl implements InscripcionPublicaService 
     @Transactional
     public InscripcionResponse registrar(InscripcionPublicaRequest request) {
         CelularPeruano.validar(request.celular());
+        LocalDate hoy = LocalDate.now(ZONA_HORARIA_INSTITUCIONAL);
         Convocatoria convocatoria = convocatoriaRepository
-                .findFirstByEstadoAndFechaInicioLessThanEqualAndFechaFinGreaterThanEqualOrderByFechaInicioDesc(EstadoConvocatoria.ACTIVA, LocalDate.now(ZoneId.of("America/Lima")), LocalDate.now(ZoneId.of("America/Lima")))
+                .findFirstByEstadoAndFechaInicioLessThanEqualAndFechaFinGreaterThanEqualOrderByFechaInicioDesc(EstadoConvocatoria.ACTIVA, hoy, hoy)
                 .orElseThrow(() -> new BusinessRuleException("La matrícula no está abierta. Solo se puede matricular durante las fechas de una convocatoria activa."));
-        LocalDate hoy = LocalDate.now();
         if (hoy.isBefore(convocatoria.getFechaInicio()) || hoy.isAfter(convocatoria.getFechaFin())) {
             throw new BusinessRuleException("La convocatoria activa está fuera de su periodo de inscripción.");
         }
@@ -86,7 +87,7 @@ public class InscripcionPublicaServiceImpl implements InscripcionPublicaService 
         postulante = postulanteRepository.save(postulante);
 
         Inscripcion inscripcion = new Inscripcion();
-        inscripcion.setFecha(LocalDateTime.now());
+        inscripcion.setFecha(LocalDateTime.now(ZONA_HORARIA_INSTITUCIONAL));
         inscripcion.setEstado(EstadoInscripcion.REGISTRADA);
         inscripcion.setEstadoAcademico(EstadoAcademico.PENDIENTE);
         inscripcion.setPostulante(postulante);
