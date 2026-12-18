@@ -4,25 +4,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: { DEFAULT: '#14243A', deep: '#0B1523', mid: '#1D3552', royal: '#2D5F83' },
-        gold: { DEFAULT: '#B9783D', soft: '#D99A5D', pale: '#F3E7D8' },
+        navy: { DEFAULT: '#17232A', deep: '#111B20', mid: '#24352E', royal: '#52685C' },
+        gold: { DEFAULT: '#E8795B', soft: '#D9F078', pale: '#F1F3E5' },
         wine: { DEFAULT: '#64748B', dark: '#475569' },
-        mist: '#F3F5F7',
-        line: '#DCE2E8',
-        parchment: '#FFFFFF',
-        moss: '#52756A',
-        clay: '#B9783D',
-        ink: '#172536',
+        mist: '#F2F0E7',
+        line: '#D8D8CB',
+        parchment: '#FFFEF9',
+        moss: '#52685C',
+        clay: '#E8795B',
+        ink: '#17232A',
       },
       fontFamily: {
-        display: ['Manrope', 'Inter', 'Segoe UI', 'sans-serif'],
-        sans: ['Manrope', 'Inter', 'Segoe UI', 'sans-serif'],
+        display: ['Space Grotesk', 'DM Sans', 'Segoe UI', 'sans-serif'],
+        sans: ['DM Sans', 'Segoe UI', 'sans-serif'],
         mono: ['IBM Plex Mono', 'Consolas', 'monospace'],
       },
       boxShadow: {
         card: '0 8px 28px rgba(15, 32, 51, 0.06), 0 2px 6px rgba(15, 32, 51, 0.04)',
         lift: '0 24px 64px -34px rgba(9, 22, 37, 0.32)',
-        glow: '0 12px 28px -14px rgba(185, 120, 61, 0.4)',
+        glow: '0 12px 28px -14px rgba(232, 121, 91, 0.32)',
         warm: '0 12px 36px -22px rgba(82, 117, 106, 0.24)',
       },
       keyframes: {
