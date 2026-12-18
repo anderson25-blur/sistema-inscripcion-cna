@@ -50,8 +50,8 @@ export default function UsuariosPage() {
                   {item.usuario.slice(0, 2).toUpperCase()}
                 </span>
                 <div>
-                  <p className="font-mono font-bold text-[#30252B]">{item.usuario}</p>
-                  {item.usuario === user?.usuario ? <p className="text-[11px] font-semibold text-[#B65B43]">Tu cuenta</p> : null}
+                  <p className="font-mono font-bold text-[#14243A]">{item.usuario}</p>
+                  {item.usuario === user?.usuario ? <p className="text-[11px] font-semibold text-[#B9783D]">Tu cuenta</p> : null}
                 </div>
               </div>
             </td>
@@ -109,8 +109,8 @@ export default function UsuariosPage() {
               <legend className="label">Rol</legend>
               <div className="grid gap-2">
                 {ROLES.map((r) => (
-                  <label key={r.value} className={cn('flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition', form.rol === r.value ? 'border-[#C45D43] bg-[#F8EDE6] ring-2 ring-[#C45D43]/10' : 'border-line hover:bg-mist')}>
-                    <input type="radio" name="rol" className="mt-1 accent-[#C45D43]" checked={form.rol === r.value} onChange={() => setForm({ ...form, rol: r.value })} />
+                  <label key={r.value} className={cn('flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition', form.rol === r.value ? 'border-[#B9783D] bg-[#F8EDE6] ring-2 ring-[#B9783D]/10' : 'border-line hover:bg-mist')}>
+                    <input type="radio" name="rol" className="mt-1 accent-[#B9783D]" checked={form.rol === r.value} onChange={() => setForm({ ...form, rol: r.value })} />
                     <span>
                       <span className="block text-sm font-semibold text-navy">{ROLE_LABELS[r.value]}</span>
                       <span className="block text-xs text-slate-500">{r.texto}</span>

@@ -36,7 +36,7 @@ export default function ProgramasPage() {
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EBEFE4] text-[#69774F]"><GraduationCap size={18} /></span>
-                <span className="font-bold text-[#30252B]">{item.nombre}</span>
+                <span className="font-bold text-[#14243A]">{item.nombre}</span>
               </div>
             </td>
             <td className="max-w-md px-4 py-3 text-slate-500"><p className="line-clamp-2">{item.descripcion || '—'}</p></td>
@@ -45,7 +45,7 @@ export default function ProgramasPage() {
                 type="button"
                 onClick={() => crud.toggleEstado(item, { estado: !item.estado })}
                 aria-label={item.estado ? 'Desactivar programa' : 'Activar programa'}
-                className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${item.estado ? 'justify-end bg-[#77805B]' : 'justify-start bg-[#D8D0C7]'}`}
+                className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${item.estado ? 'justify-end bg-[#52756A]' : 'justify-start bg-[#D8D0C7]'}`}
               >
                 <span className="h-5 w-5 rounded-full bg-white shadow" />
               </button>

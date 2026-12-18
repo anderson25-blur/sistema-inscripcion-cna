@@ -27,17 +27,17 @@ export default function Topbar({ onMenu }) {
         </button>
 
         <div className="min-w-0">
-          <nav aria-label="Ruta de navegación" className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#A09388]">
+          <nav aria-label="Ruta de navegación" className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#8492A2]">
             <span>Administración</span>
             <ChevronRight size={11} />
-            <span className="truncate text-[#A75A44]">{current.section}</span>
+            <span className="truncate text-[#A36A36]">{current.section}</span>
           </nav>
-          <h2 className="mt-1 truncate font-display text-[20px] font-semibold leading-tight text-[#30252B]">{current.label}</h2>
+          <h2 className="mt-1 truncate font-display text-[20px] font-semibold leading-tight text-[#14243A]">{current.label}</h2>
         </div>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <span className="hidden items-center gap-2 rounded-xl border border-[#E6DED3] bg-[#FBF8F2] px-3 py-2 text-[11px] font-semibold text-[#81756C] lg:inline-flex">
-            <CalendarDays size={14} className="text-[#C45D43]" /> {fechaLarga()}
+          <span className="hidden items-center gap-2 rounded-xl border border-[#DCE2E8] bg-[#FFFFFF] px-3 py-2 text-[11px] font-semibold text-[#81756C] lg:inline-flex">
+            <CalendarDays size={14} className="text-[#B9783D]" /> {fechaLarga()}
           </span>
           <span className="hidden items-center gap-1.5 rounded-lg bg-[#EAF0E7] px-2.5 py-2 text-[10px] font-bold text-[#5C704B] md:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#74855A]" /> Sistema activo
@@ -47,7 +47,7 @@ export default function Topbar({ onMenu }) {
               {initials}
             </span>
             <div className="hidden leading-tight sm:block">
-              <p className="max-w-[120px] truncate text-xs font-bold text-[#30252B]">{user?.usuario}</p>
+              <p className="max-w-[120px] truncate text-xs font-bold text-[#14243A]">{user?.usuario}</p>
               <span className={cn('mt-1 inline-flex rounded-md px-1.5 py-0.5 text-[9px] font-bold ring-1 ring-inset', ROL_BADGE[user?.rol] || ROL_BADGE.ROLE_CONSULTA)}>
                 {ROLE_LABELS[user?.rol] || user?.rol}
               </span>

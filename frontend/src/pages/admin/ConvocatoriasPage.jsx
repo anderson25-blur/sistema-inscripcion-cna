@@ -41,8 +41,8 @@ export default function ConvocatoriasPage() {
           <tr key={item.id} className="transition hover:bg-mist/70">
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.estado === 'ACTIVA' ? 'bg-[#F5E5DC] text-[#B65B43]' : 'bg-[#EDE7E0] text-[#9A8D82]'}`}><Megaphone size={18} /></span>
-                <span className="font-bold text-[#30252B]">{item.nombre}</span>
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.estado === 'ACTIVA' ? 'bg-[#F3E7D8] text-[#B9783D]' : 'bg-[#EDE7E0] text-[#9A8D82]'}`}><Megaphone size={18} /></span>
+                <span className="font-bold text-[#14243A]">{item.nombre}</span>
               </div>
             </td>
             <td className="px-4 py-3">

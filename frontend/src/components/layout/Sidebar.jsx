@@ -21,8 +21,8 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
         <InstitutionalLogo className="h-12 w-12 shrink-0 rounded-2xl bg-[#F7EEE5] p-1.5 shadow-lg" />
         {!collapsed ? (
           <div className="min-w-0">
-            <p className="font-display text-[25px] font-semibold leading-none tracking-tight text-[#FBF8F2]">
-              CNA<span className="text-[#E28A68]">.</span>
+            <p className="font-display text-[25px] font-semibold leading-none tracking-tight text-[#FFFFFF]">
+              CNA<span className="text-[#D99A5D]">.</span>
             </p>
             <p className="mt-2 max-w-[160px] text-[9px] font-bold uppercase leading-4 tracking-[.13em] text-white/50">
               Centro de Nivelación Académica
@@ -38,7 +38,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
 
       {!collapsed ? (
         <div className="mx-4 mt-5 rounded-xl border border-white/10 bg-white/[.045] px-3 py-3">
-          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#E28A68]">Área de trabajo</p>
+          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#D99A5D]">Área de trabajo</p>
           <p className="mt-1 text-xs font-semibold text-white/85">Administración académica</p>
         </div>
       ) : null}
@@ -66,7 +66,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
                   >
                     <Icon size={18} strokeWidth={1.85} className="shrink-0" />
                     {!collapsed ? <span className="truncate">{link.label}</span> : null}
-                    {!collapsed && link.key === 'dashboard' ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#E28A68]" /> : null}
+                    {!collapsed && link.key === 'dashboard' ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#D99A5D]" /> : null}
                   </NavLink>
                 );
               })}
@@ -78,7 +78,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
       <div className="border-t border-white/10 p-3">
         {!collapsed ? (
           <div className="mb-2 flex items-center gap-3 rounded-xl bg-white/[.055] px-3 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#C45D43] font-display text-sm font-bold text-white">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#B9783D] font-display text-sm font-bold text-white">
               {(user?.usuario || 'C').slice(0, 1).toUpperCase()}
             </span>
             <div className="min-w-0">
@@ -121,7 +121,7 @@ export default function Sidebar({ open, onClose, collapsed, onToggle }) {
         {open ? (
           <>
             <motion.div
-              className="fixed inset-0 z-40 bg-[#21191E]/65 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-[#0B1523]/65 backdrop-blur-sm lg:hidden"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={onClose}
             />

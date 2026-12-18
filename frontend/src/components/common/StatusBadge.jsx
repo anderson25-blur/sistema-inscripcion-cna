@@ -2,15 +2,15 @@ import { cn } from '../../utils/cn';
 import { ESTADO_LABEL } from '../../utils/labels';
 
 const STYLES = {
-  REGISTRADA: { box: 'bg-[#F7E9E2] text-[#994F3B] ring-[#E8CABE]', dot: 'bg-[#C45D43]' },
-  VERIFICADA: { box: 'bg-[#EDF1E6] text-[#536744] ring-[#D8E1CB]', dot: 'bg-[#77805B]' },
+  REGISTRADA: { box: 'bg-[#F7E9E2] text-[#994F3B] ring-[#E8CABE]', dot: 'bg-[#B9783D]' },
+  VERIFICADA: { box: 'bg-[#EDF1E6] text-[#536744] ring-[#D8E1CB]', dot: 'bg-[#52756A]' },
   ANULADA: { box: 'bg-[#F0EAE5] text-[#786B61] ring-[#DED4CA]', dot: 'bg-[#A99B8D]' },
   PENDIENTE: { box: 'bg-[#F8EEDF] text-[#8C6C36] ring-[#EADCB9]', dot: 'bg-[#C29A50]' },
   EN_CURSO: { box: 'bg-[#ECE8F0] text-[#685879] ring-[#D8CEE0]', dot: 'bg-[#88719A]' },
   CULMINADO: { box: 'bg-[#E8EFE7] text-[#4F6D50] ring-[#D0DFCF]', dot: 'bg-[#668A69]' },
-  ACTIVA: { box: 'bg-[#EDF1E6] text-[#536744] ring-[#D8E1CB]', dot: 'bg-[#77805B]' },
+  ACTIVA: { box: 'bg-[#EDF1E6] text-[#536744] ring-[#D8E1CB]', dot: 'bg-[#52756A]' },
   CERRADA: { box: 'bg-[#F0EAE5] text-[#786B61] ring-[#DED4CA]', dot: 'bg-[#A99B8D]' },
-  true: { box: 'bg-[#EDF1E6] text-[#536744] ring-[#D8E1CB]', dot: 'bg-[#77805B]' },
+  true: { box: 'bg-[#EDF1E6] text-[#536744] ring-[#D8E1CB]', dot: 'bg-[#52756A]' },
   false: { box: 'bg-[#F0EAE5] text-[#786B61] ring-[#DED4CA]', dot: 'bg-[#A99B8D]' },
 };
 

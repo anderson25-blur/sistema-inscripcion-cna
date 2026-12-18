@@ -15,11 +15,11 @@ export default function ConfirmModal({
   return (
     <Modal open={open} onClose={loading ? undefined : onClose} size="sm" closable={!loading}>
       <div className="flex items-start gap-4">
-        <span className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', danger ? 'bg-[#F7E6E2] text-[#A33F36]' : 'bg-[#F5E5DC] text-[#B65B43]')}>
+        <span className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', danger ? 'bg-[#F7E6E2] text-[#A33F36]' : 'bg-[#F3E7D8] text-[#B9783D]')}>
           <AlertTriangle size={22} />
         </span>
         <div>
-          <h3 className="font-display text-xl font-semibold text-[#30252B]">{title}</h3>
+          <h3 className="font-display text-xl font-semibold text-[#14243A]">{title}</h3>
           <p className="mt-1 text-sm leading-6 text-[#81756C]">{message}</p>
         </div>
       </div>
