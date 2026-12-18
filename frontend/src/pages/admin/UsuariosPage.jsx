@@ -32,13 +32,13 @@ export default function UsuariosPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Seguridad y accesos"
-        title="Usuarios"
-        description="Cuentas del personal del CNA. Siempre debe quedar al menos un administrador activo."
-        actions={<button type="button" className="btn-gold" onClick={() => { setVerPassword(false); setForm({ ...VACIO }); }}><Plus size={16} /> Nuevo usuario</button>}
+        eyebrow="Seguridad · Cuentas institucionales"
+        title="Personal y permisos"
+        description="Administra las cuentas del personal, asigna niveles de acceso y revisa qué usuarios pueden ingresar al sistema."
+        actions={<button type="button" className="btn-primary" onClick={() => { setVerPassword(false); setForm({ ...VACIO }); }}><Plus size={16} /> Nuevo usuario</button>}
       />
       <DataTable
-        columns={[{ label: 'Usuario' }, { label: 'Rol' }, { label: 'Estado' }, { label: '', align: 'right' }]}
+        columns={[{ label: 'Cuenta institucional' }, { label: 'Nivel de acceso' }, { label: 'Situación' }, { label: '', align: 'right' }]}
         loading={crud.loading}
         rows={crud.items}
         empty={{ title: 'Sin usuarios', message: 'Crea la primera cuenta del personal.' }}
@@ -46,12 +46,12 @@ export default function UsuariosPage() {
           <tr key={item.id} className="transition hover:bg-mist/70">
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-navy to-navy-royal font-display text-xs font-bold text-white">
+                <span className="admin-avatar grid h-10 w-10 shrink-0 place-items-center rounded-xl font-display text-xs font-bold">
                   {item.usuario.slice(0, 2).toUpperCase()}
                 </span>
                 <div>
-                  <p className="font-mono font-semibold text-navy">{item.usuario}</p>
-                  {item.usuario === user?.usuario ? <p className="text-[11px] font-semibold text-gold">Tu cuenta</p> : null}
+                  <p className="font-mono font-bold text-[#30252B]">{item.usuario}</p>
+                  {item.usuario === user?.usuario ? <p className="text-[11px] font-semibold text-[#B65B43]">Tu cuenta</p> : null}
                 </div>
               </div>
             </td>
@@ -109,8 +109,8 @@ export default function UsuariosPage() {
               <legend className="label">Rol</legend>
               <div className="grid gap-2">
                 {ROLES.map((r) => (
-                  <label key={r.value} className={cn('flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition', form.rol === r.value ? 'border-navy-royal bg-navy-royal/5 ring-2 ring-navy-royal/10' : 'border-line hover:bg-mist')}>
-                    <input type="radio" name="rol" className="mt-1 accent-navy-royal" checked={form.rol === r.value} onChange={() => setForm({ ...form, rol: r.value })} />
+                  <label key={r.value} className={cn('flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition', form.rol === r.value ? 'border-[#C45D43] bg-[#F8EDE6] ring-2 ring-[#C45D43]/10' : 'border-line hover:bg-mist')}>
+                    <input type="radio" name="rol" className="mt-1 accent-[#C45D43]" checked={form.rol === r.value} onChange={() => setForm({ ...form, rol: r.value })} />
                     <span>
                       <span className="block text-sm font-semibold text-navy">{ROLE_LABELS[r.value]}</span>
                       <span className="block text-xs text-slate-500">{r.texto}</span>
