@@ -153,7 +153,7 @@ export default function InscripcionPublicaPage() {
             <p className="truncate font-display text-xs font-extrabold uppercase tracking-wide text-navy sm:text-sm">
               IESTP Andrés Avelino Cáceres Dorregaray
             </p>
-            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-gold sm:text-xs">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B65B43] sm:text-xs">
               Centro de Nivelación Académica
             </p>
           </div>
@@ -161,7 +161,7 @@ export default function InscripcionPublicaPage() {
             <span className="h-2 w-2 animate-pulse-ring rounded-full bg-gold-soft" />
             {convocatoria?.nombre || 'CNA 2026-I'}
           </span>
-          <Link to="/" className="hidden text-sm font-semibold text-navy transition hover:text-gold sm:inline-flex">← Inicio</Link>
+          <Link to="/" className="hidden text-sm font-semibold text-navy transition hover:text-[#B65B43] sm:inline-flex">← Inicio</Link>
           <Link to="/login" className="btn-primary ml-auto !py-2 sm:ml-0">
             <Lock size={15} /> <span className="hidden sm:inline">Acceso Administrativo</span><span className="sm:hidden">Acceso</span>
           </Link>
@@ -176,13 +176,13 @@ export default function InscripcionPublicaPage() {
             className="relative overflow-hidden rounded-3xl bg-navy text-white shadow-lift"
           >
             <img src="/images/hero-campus.svg" alt="Ilustración del campus del instituto" className="h-44 w-full object-cover sm:h-52" />
-            <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-transparent to-navy sm:h-52" />
+            <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-transparent to-[#30252B] sm:h-52" />
             <div className="relative -mt-16 px-6 pb-7 sm:px-8">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-gold-soft ring-1 ring-gold/40">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-[#B65B43]-soft ring-1 ring-gold/40">
                 <Sparkles size={13} /> Inscripciones abiertas
               </span>
               <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-                Centro de Nivelación <span className="text-gold-soft">Académica</span>
+                Centro de Nivelación <span className="text-[#B65B43]-soft">Académica</span>
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-6 text-white/75">
                 Completa tu ficha de inscripción al Centro de Nivelación Académica. Valida tus datos, selecciona un programa y conserva tu código de registro.
@@ -204,7 +204,7 @@ export default function InscripcionPublicaPage() {
               </div>
               {convocatoria ? (
                 <p className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs text-white/85 num">
-                  <CalendarRange size={14} className="text-gold-soft" />
+                  <CalendarRange size={14} className="text-[#B65B43]-soft" />
                   {convocatoria.nombre}: del {fechaCorta(convocatoria.fechaInicio)} al {fechaCorta(convocatoria.fechaFin)}
                 </p>
               ) : null}
@@ -220,7 +220,7 @@ export default function InscripcionPublicaPage() {
                 transition={{ delay: 0.1 + i * 0.08 }}
                 className="card p-4"
               >
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-gold-pale text-gold"><b.icon size={18} /></span>
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-gold-pale text-[#B65B43]"><b.icon size={18} /></span>
                 <p className="mt-3 text-sm font-bold text-navy">{b.titulo}</p>
                 <p className="mt-0.5 text-xs leading-5 text-slate-500">{b.texto}</p>
               </motion.div>
@@ -241,7 +241,7 @@ export default function InscripcionPublicaPage() {
                     <span
                       className={cn(
                         'relative grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-sm font-bold transition-all',
-                        hecho && 'bg-emerald-500 text-white',
+                        hecho && 'bg-[#77805B] text-white',
                         activo && 'bg-gold text-white ring-4 ring-gold-pale',
                         !hecho && !activo && 'bg-slate-100 text-slate-400',
                       )}
@@ -279,7 +279,7 @@ export default function InscripcionPublicaPage() {
             <div className="mb-4">
               <div className="mb-1.5 flex items-center justify-between">
                 <span className="label !mb-0">DNI del postulante</span>
-                <span className={cn('font-mono text-xs font-semibold num', form.dni.length === 8 ? 'text-emerald-600' : 'text-slate-400')}>
+                <span className={cn('font-mono text-xs font-semibold num', form.dni.length === 8 ? 'text-[#68774F]' : 'text-slate-400')}>
                   {form.dni.length}/8
                 </span>
               </div>
@@ -289,9 +289,9 @@ export default function InscripcionPublicaPage() {
                   ref={dniRef}
                   className={cn(
                     'w-full rounded-2xl border-2 bg-white py-4 pl-14 pr-40 font-mono text-2xl font-semibold tracking-[0.3em] text-navy outline-none transition placeholder:tracking-normal placeholder:text-slate-300 num',
-                    consulta === 'ok' && 'border-emerald-400 bg-emerald-50/40',
+                    consulta === 'ok' && 'border-[#77805B] bg-[#EDF1E6]',
                     consulta === 'error' && 'border-red-300',
-                    consulta !== 'ok' && consulta !== 'error' && 'border-line focus:border-navy-royal focus:ring-4 focus:ring-navy-royal/10',
+                    consulta !== 'ok' && consulta !== 'error' && 'border-line focus:border-gold focus:ring-4 focus:ring-gold/10',
                   )}
                   inputMode="numeric"
                   autoComplete="off"
@@ -305,12 +305,12 @@ export default function InscripcionPublicaPage() {
                 <span className="absolute right-3 top-1/2 -translate-y-1/2">
                   <AnimatePresence mode="wait">
                     {consulta === 'loading' ? (
-                      <motion.span key="l" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1.5 rounded-full bg-navy/5 px-3 py-1.5 text-xs font-semibold text-navy">
+                      <motion.span key="l" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1.5 rounded-full bg-[#F5E5DC] px-3 py-1.5 text-xs font-semibold text-navy">
                         <Loader2 size={14} className="animate-spin" /> Consultando
                       </motion.span>
                     ) : null}
                     {consulta === 'ok' && verificado ? (
-                      <motion.span key="o" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+                      <motion.span key="o" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1.5 rounded-full bg-[#77805B] px-3 py-1.5 text-xs font-bold text-white shadow-sm">
                         <VerifiedSeal size={15} /> Verificado RENIEC
                       </motion.span>
                     ) : null}
@@ -352,7 +352,7 @@ export default function InscripcionPublicaPage() {
 
             <label className="mt-4 block">
               <span className="label">Celular (WhatsApp)</span>
-              <div className="flex rounded-xl border border-line bg-white transition focus-within:border-navy-royal focus-within:ring-4 focus-within:ring-navy-royal/10 hover:border-slate-300">
+              <div className="flex rounded-xl border border-line bg-white transition focus-within:border-gold focus-within:ring-4 focus-within:ring-gold/10 hover:border-slate-300">
                 <span className="flex items-center gap-1.5 border-r border-line px-3 font-mono text-sm font-semibold text-slate-600 num">
                   <WhatsAppIcon size={17} className="text-emerald-500" /> +51
                 </span>
@@ -375,7 +375,7 @@ export default function InscripcionPublicaPage() {
             <label className="mt-4 block">
               <span className="mb-1.5 flex items-center justify-between">
                 <span className="label !mb-0">Programa de estudio</span>
-                <span className="rounded-full bg-navy/5 px-2 py-0.5 text-[11px] font-semibold text-navy num">{programas.length} disponibles</span>
+                <span className="rounded-full bg-[#F5E5DC] px-2 py-0.5 text-[11px] font-semibold text-navy num">{programas.length} disponibles</span>
               </span>
               <div className="relative">
                 <GraduationCap className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
@@ -422,7 +422,7 @@ export default function InscripcionPublicaPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-navy-deep/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#21191E]/80 p-4 backdrop-blur-sm"
           >
             <motion.section
               initial={{ opacity: 0, y: 22, scale: 0.98 }}
@@ -430,7 +430,7 @@ export default function InscripcionPublicaPage() {
               exit={{ opacity: 0, y: 12 }}
               className="w-full max-w-lg rounded-3xl border border-line bg-white p-7 text-center shadow-lift sm:p-9"
             >
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#E8F1EE] text-navy-royal">
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#F5E5DC] text-[#9E503D]">
                 <BadgeCheck size={32} />
               </span>
               <p className="eyebrow mt-5">Proceso completado</p>
@@ -440,15 +440,15 @@ export default function InscripcionPublicaPage() {
               <p className="mt-3 text-sm leading-7 text-slate-500">
                 La ficha fue recibida por el sistema. Guarda el siguiente código para identificar tu registro ante el personal del CNA.
               </p>
-              <div className="mt-6 rounded-2xl border border-[#D7E5DF] bg-[#F3F7F6] px-5 py-5">
+              <div className="mt-6 rounded-2xl border border-[#E6DED3] bg-[#F6F0E8] px-5 py-5">
                 <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Código de inscripción</span>
                 <strong className="mt-2 block font-mono text-2xl font-bold tracking-wider text-navy num">{registro.codigo}</strong>
-                <span className="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-navy-royal ring-1 ring-line">
+                <span className="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-[#9E503D] ring-1 ring-line">
                   Solicitud registrada
                 </span>
               </div>
               <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left text-xs leading-6 text-amber-900">
-                Este código es un comprobante de registro. No es un certificado de estudios ni acredita la culminación del programa. El certificado académico solo podrá emitirse después de completar el programa y recibir la validación institucional correspondiente.
+                Este código es un comprobante de registro. No es un certificado de estudios ni acredita la culminación del programa. El certificado académico solo se emite cuando el programa haya sido culminado y la institución haya validado esa condición.
               </div>
               <button type="button" className="btn-primary mt-7 w-full !py-3.5" onClick={nuevaInscripcion}>
                 Entendido <ArrowRight size={17} />
@@ -466,7 +466,7 @@ function NameField({ label, value, loading, locked, onChange }) {
     <label className="block">
       <span className="label flex items-center gap-1.5">
         {label}
-        {locked ? <Lock size={12} className="text-emerald-600" /> : null}
+        {locked ? <Lock size={12} className="text-[#68774F]" /> : null}
       </span>
       <div className="relative">
         <UserRound className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-400" size={18} />
@@ -474,7 +474,7 @@ function NameField({ label, value, loading, locked, onChange }) {
           <div className="skeleton h-[46px] w-full rounded-xl" />
         ) : (
           <input
-            className={cn('field', locked && '!border-emerald-200 !bg-emerald-50/50 font-semibold text-navy')}
+            className={cn('field', locked && '!border-[#D8E1CB] !bg-[#EDF1E6] font-semibold text-navy')}
             value={value}
             readOnly={locked}
             onChange={(e) => onChange(e.target.value)}
