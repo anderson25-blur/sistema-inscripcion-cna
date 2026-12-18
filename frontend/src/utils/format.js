@@ -21,12 +21,12 @@ export function fechaCorta(iso) {
 }
 
 const AVATAR_TONES = [
-  'bg-sky-100 text-sky-800',
-  'bg-amber-100 text-amber-800',
-  'bg-emerald-100 text-emerald-800',
-  'bg-indigo-100 text-indigo-800',
-  'bg-rose-100 text-rose-800',
-];
+  'bg-[#F5E5DC] text-[#984B37]',
+  'bg-[#EBEFE4] text-[#536643]',
+  'bg-[#EDE7E0] text-[#6D625B]',
+  'bg-[#F2E8D9] text-[#87653B]',
+  'bg-[#ECE8F0] text-[#685879]',
+ ];
 
 export function avatarTone(seed = '') {
   let hash = 0;
