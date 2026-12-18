@@ -10,25 +10,29 @@ export default function AdminLayout() {
   const location = useLocation();
 
   function toggle() {
-    setCollapsed((prev) => {
-      localStorage.setItem('cna_sidebar', prev ? 'expanded' : 'collapsed');
-      return !prev;
+    setCollapsed((previous) => {
+      localStorage.setItem('cna_sidebar', previous ? 'expanded' : 'collapsed');
+      return !previous;
     });
   }
 
   return (
-    <div className="min-h-screen bg-mist">
+    <div className="admin-shell">
       <Sidebar open={open} onClose={() => setOpen(false)} collapsed={collapsed} onToggle={toggle} />
-      <div className={collapsed ? 'transition-[padding] duration-300 lg:pl-[84px]' : 'transition-[padding] duration-300 lg:pl-[272px]'}>
+      <div className={collapsed ? 'admin-main transition-[padding] duration-300 lg:pl-[88px]' : 'admin-main transition-[padding] duration-300 lg:pl-[270px]'}>
         <Topbar onMenu={() => setOpen(true)} />
         <motion.main
           key={location.pathname}
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"
+          transition={{ duration: 0.28 }}
+          className="admin-page"
         >
           <Outlet />
+          <div className="admin-footer mt-12 flex flex-col justify-between gap-2 border-t border-[#DED4C8] pt-4 sm:flex-row">
+            <span>IESTP “Andrés Avelino Cáceres Dorregaray” · CNA</span>
+            <span>Plataforma de gestión académica · {new Date().getFullYear()}</span>
+          </div>
         </motion.main>
       </div>
     </div>
