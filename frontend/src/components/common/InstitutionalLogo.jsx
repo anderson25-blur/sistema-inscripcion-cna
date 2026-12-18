@@ -6,7 +6,7 @@ export default function InstitutionalLogo({ className = 'h-16 w-16', title = 'Lo
   if (failed) {
     return (
       <div
-        className={`grid place-items-center rounded-full bg-navy font-display text-sm font-bold text-gold ring-2 ring-gold/70 ${className}`}
+        className={`grid place-items-center rounded-full bg-[#30252B] font-display text-sm font-bold text-[#E28A68] ring-2 ring-[#C45D43]/70 ${className}`}
         role="img"
         aria-label={title}
       >
