@@ -1,6 +1,9 @@
 name: Verificación de calidad CNA
 
 on:
+  push:
+    branches:
+      - rediseno-educativo-certificacion
   pull_request:
     branches:
       - main
