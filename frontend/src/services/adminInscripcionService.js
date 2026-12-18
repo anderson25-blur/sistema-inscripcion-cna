@@ -68,3 +68,33 @@ export async function exportar(params) {
     throw error;
   }
 }
+
+export async function descargarCertificado(id, params = {}) {
+  try {
+    const response = await apiClient.get(`/api/admin/inscripciones/${id}/certificado`, {
+      params,
+      responseType: 'blob',
+    });
+    const disposition = response.headers['content-disposition'] || '';
+    const match = disposition.match(/filename="([^"]+)"/);
+    const filename = match?.[1] || `certificado-${id}.pdf`;
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    if (error.response?.data instanceof Blob) {
+      const text = await error.response.data.text();
+      try {
+        error.response.data = JSON.parse(text);
+      } catch {
+        error.response.data = { message: 'No se pudo generar el certificado PDF.' };
+      }
+    }
+    throw error;
+  }
+}

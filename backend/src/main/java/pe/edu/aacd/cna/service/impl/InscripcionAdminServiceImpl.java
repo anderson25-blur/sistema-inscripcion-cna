@@ -31,6 +31,8 @@ import pe.edu.aacd.cna.exception.BusinessRuleException;
 import pe.edu.aacd.cna.exception.ExportException;
 import pe.edu.aacd.cna.exception.ResourceNotFoundException;
 import pe.edu.aacd.cna.export.ArchivoExportado;
+import pe.edu.aacd.cna.export.CertificadoOpciones;
+import pe.edu.aacd.cna.export.CertificadoPdfService;
 import pe.edu.aacd.cna.export.ReporteExportFactory;
 import pe.edu.aacd.cna.export.ReporteExportStrategy;
 import pe.edu.aacd.cna.export.ReporteMetadata;
@@ -53,19 +55,22 @@ public class InscripcionAdminServiceImpl implements InscripcionAdminService {
     private final ConvocatoriaRepository convocatoriaRepository;
     private final InscripcionMapper inscripcionMapper;
     private final ReporteExportFactory reporteExportFactory;
+    private final CertificadoPdfService certificadoPdfService;
 
     public InscripcionAdminServiceImpl(
             InscripcionRepository inscripcionRepository,
             ProgramaEstudioRepository programaEstudioRepository,
             ConvocatoriaRepository convocatoriaRepository,
             InscripcionMapper inscripcionMapper,
-            ReporteExportFactory reporteExportFactory
+            ReporteExportFactory reporteExportFactory,
+            CertificadoPdfService certificadoPdfService
     ) {
         this.inscripcionRepository = inscripcionRepository;
         this.programaEstudioRepository = programaEstudioRepository;
         this.convocatoriaRepository = convocatoriaRepository;
         this.inscripcionMapper = inscripcionMapper;
         this.reporteExportFactory = reporteExportFactory;
+        this.certificadoPdfService = certificadoPdfService;
     }
 
     @Override
@@ -221,6 +226,28 @@ public class InscripcionAdminServiceImpl implements InscripcionAdminService {
         } catch (RuntimeException ex) {
             throw new ExportException("No se pudo generar el reporte.", ex);
         }
+    }
+
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','OPERADOR','CONSULTA')")
+    @Transactional(readOnly = true)
+    public ArchivoExportado generarCertificado(Long id, CertificadoOpciones opciones) {
+        Inscripcion inscripcion = buscar(id);
+        if (inscripcion.getEstado() == EstadoInscripcion.ANULADA) {
+            throw new BusinessRuleException("No se puede emitir certificado para una inscripción anulada.");
+        }
+        InscripcionResponse ficha = inscripcionMapper.toResponse(inscripcion);
+        String urlVerificacion = opciones.urlVerificacion() + "/verificar/" + ficha.codigo();
+        CertificadoOpciones resueltas = new CertificadoOpciones(
+                opciones.horas(),
+                opciones.mencion(),
+                opciones.firmante(),
+                opciones.cargo(),
+                opciones.fechaEmision() != null ? opciones.fechaEmision() : LocalDate.now(ZoneId.of("America/Lima")),
+                urlVerificacion
+        );
+        byte[] pdf = certificadoPdfService.generar(ficha, resueltas);
+        return new ArchivoExportado(pdf, "application/pdf", "certificado-" + ficha.codigo().toLowerCase() + ".pdf");
     }
 
     private Inscripcion buscar(Long id) {

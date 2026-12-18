@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowUp,
+  Award,
   Ban,
   ChevronLeft,
   ChevronRight,
@@ -382,6 +384,11 @@ export default function InscripcionesPage() {
         icon={UserRound}
         footer={detalle ? (
           <>
+            {detalle.estado !== 'ANULADA' ? (
+              <Link to={`/admin/certificados?id=${detalle.id}`} className="btn-outline text-cyanx-dark hover:bg-cyanx-pale/60">
+                <Award size={15} /> Certificado QR
+              </Link>
+            ) : null}
             {permisos.canAnular && detalle.estado !== 'ANULADA' ? (
               <button type="button" className="btn-outline text-amber-700 hover:bg-amber-50" onClick={() => setConfirmar({ tipo: 'anular', item: detalle })}>
                 <Ban size={15} /> Anular

@@ -1,7 +1,9 @@
 package pe.edu.aacd.cna.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import pe.edu.aacd.cna.dto.request.InscripcionUpdateRequest;
 import pe.edu.aacd.cna.dto.response.ConvocatoriaResponse;
@@ -24,6 +27,7 @@ import pe.edu.aacd.cna.dto.response.PageResponse;
 import pe.edu.aacd.cna.dto.response.ProgramaEstudioResponse;
 import pe.edu.aacd.cna.entity.enums.EstadoInscripcion;
 import pe.edu.aacd.cna.export.ArchivoExportado;
+import pe.edu.aacd.cna.export.CertificadoOpciones;
 import pe.edu.aacd.cna.service.ConvocatoriaService;
 import pe.edu.aacd.cna.service.InscripcionAdminService;
 import pe.edu.aacd.cna.service.ProgramaEstudioService;
@@ -97,6 +101,40 @@ public class AdminInscripcionController {
     @GetMapping("/inscripciones/{id}")
     public InscripcionResponse detalle(@PathVariable Long id) {
         return inscripcionAdminService.detalle(id);
+    }
+
+    @GetMapping("/inscripciones/{id}/certificado")
+    public ResponseEntity<byte[]> descargarCertificado(
+            @PathVariable Long id,
+            @RequestParam(required = false) String horas,
+            @RequestParam(required = false) String mencion,
+            @RequestParam(required = false) String firmante,
+            @RequestParam(required = false) String cargo,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaEmision,
+            HttpServletRequest request
+    ) {
+        String baseUrl = resolverBaseUrl(request);
+        CertificadoOpciones opciones = new CertificadoOpciones(horas, mencion, firmante, cargo, fechaEmision, baseUrl);
+        ArchivoExportado archivo = inscripcionAdminService.generarCertificado(id, opciones);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + archivo.nombre() + "\"")
+                .contentType(MediaType.parseMediaType(archivo.contentType()))
+                .body(archivo.contenido());
+    }
+
+    private String resolverBaseUrl(HttpServletRequest request) {
+        String proto = request.getHeader("X-Forwarded-Proto");
+        if (proto == null || proto.isBlank()) {
+            proto = request.getScheme();
+        }
+        String host = request.getHeader("X-Forwarded-Host");
+        if (host != null && !host.isBlank()) {
+            return proto + "://" + host;
+        }
+        int port = request.getServerPort();
+        boolean defaultPort = ("http".equalsIgnoreCase(proto) && port == 80)
+                || ("https".equalsIgnoreCase(proto) && port == 443);
+        return proto + "://" + request.getServerName() + (defaultPort ? "" : ":" + port);
     }
 
     @PutMapping("/inscripciones/{id}")

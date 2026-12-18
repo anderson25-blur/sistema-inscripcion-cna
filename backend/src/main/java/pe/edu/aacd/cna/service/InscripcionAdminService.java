@@ -6,6 +6,7 @@ import pe.edu.aacd.cna.dto.response.InscripcionResponse;
 import pe.edu.aacd.cna.dto.response.PageResponse;
 import pe.edu.aacd.cna.entity.enums.EstadoInscripcion;
 import pe.edu.aacd.cna.export.ArchivoExportado;
+import pe.edu.aacd.cna.export.CertificadoOpciones;
 
 public interface InscripcionAdminService {
 
@@ -37,4 +38,6 @@ public interface InscripcionAdminService {
             EstadoInscripcion estado,
             Long convocatoriaId
     );
+
+    ArchivoExportado generarCertificado(Long id, CertificadoOpciones opciones);
 }

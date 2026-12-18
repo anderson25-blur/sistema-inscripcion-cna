@@ -6,21 +6,21 @@ export const ROLE_LABELS = {
 
 export const rolePermissions = {
   ROLE_ADMIN: {
-    pages: ['dashboard', 'inscripciones', 'programas', 'convocatorias', 'usuarios'],
+    pages: ['dashboard', 'inscripciones', 'certificados', 'programas', 'convocatorias', 'usuarios'],
     canEdit: true,
     canAnular: true,
     canDelete: true,
     canExport: true,
   },
   ROLE_OPERADOR: {
-    pages: ['dashboard', 'inscripciones'],
+    pages: ['dashboard', 'inscripciones', 'certificados'],
     canEdit: true,
     canAnular: true,
     canDelete: false,
     canExport: true,
   },
   ROLE_CONSULTA: {
-    pages: ['dashboard', 'inscripciones'],
+    pages: ['dashboard', 'inscripciones', 'certificados'],
     canEdit: false,
     canAnular: false,
     canDelete: false,

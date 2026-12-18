@@ -43,7 +43,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/", "/index.html", "/inscripcion", "/login", "/acceso-denegado", "/admin", "/admin/**").permitAll()
+                        .requestMatchers("/", "/index.html", "/inscripcion", "/login", "/acceso-denegado", "/verificar", "/verificar/**", "/admin", "/admin/**").permitAll()
                         .requestMatchers("/assets/**", "/images/**", "/favicon.ico", "/favicon.svg").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/public/**").permitAll()

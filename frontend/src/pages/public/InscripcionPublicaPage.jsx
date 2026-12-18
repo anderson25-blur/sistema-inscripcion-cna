@@ -27,6 +27,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import AsistenteIA from '../../components/common/AsistenteIA';
 import ColegioAutocomplete from '../../components/common/ColegioAutocomplete';
 import { VerifiedSeal, WhatsAppIcon } from '../../components/common/Icons';
 import CanalesAtencion from '../../components/public/CanalesAtencion';
@@ -75,6 +76,7 @@ export default function InscripcionPublicaPage() {
   const [mensajeIdentidad, setMensajeIdentidad] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [matriculaConfirmada, setMatriculaConfirmada] = useState(null);
+  const [iaTrigger, setIaTrigger] = useState(0);
   const dniRef = useRef(null);
 
   useEffect(() => {
@@ -646,6 +648,13 @@ export default function InscripcionPublicaPage() {
                     <ShieldCheck size={14} className="shrink-0 text-cyanx-light" />
                     Tus datos están protegidos y se usan solo para tu admisión al CNA.
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => setIaTrigger((n) => n + 1)}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-cyanx/35 bg-cyanx/10 px-4 py-2.5 text-xs font-bold text-cyanx-light transition hover:bg-cyanx/20"
+                  >
+                    <Sparkles size={14} /> ¿Dudas en el Paso {etapa}? Pregunta a la IA
+                  </button>
                 </div>
 
                 <CanalesAtencion />
@@ -654,6 +663,20 @@ export default function InscripcionPublicaPage() {
           )}
         </AnimatePresence>
       </main>
+
+      <AsistenteIA
+        mode="public"
+        programas={programas}
+        convocatoria={convocatoria}
+        etapa={matriculaConfirmada ? null : etapa}
+        form={form}
+        onSelectPrograma={(p) => {
+          setCampo('programaId', String(p.id));
+          setEtapa(3);
+        }}
+        onGoToStep={(s) => setEtapa(s)}
+        externalOpenSignal={iaTrigger}
+      />
     </div>
   );
 }

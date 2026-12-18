@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Outlet, useLocation } from 'react-router-dom';
+import AsistenteIA from '../common/AsistenteIA';
 import AdminHeader from './AdminHeader';
 
 export default function AdminLayout() {
@@ -17,6 +18,7 @@ export default function AdminLayout() {
       >
         <Outlet />
       </motion.main>
+      <AsistenteIA mode="admin" />
     </div>
   );
 }

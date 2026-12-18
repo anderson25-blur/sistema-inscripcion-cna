@@ -17,12 +17,14 @@ import {
   MapPin,
   MessageCircle,
   Play,
+  QrCode,
   ShieldCheck,
   Sparkles,
   Wrench,
   X,
   Zap,
 } from 'lucide-react';
+import AsistenteIA from '../../components/common/AsistenteIA';
 import { listarProgramas, obtenerConvocatoria } from '../../services/publicInscripcionService';
 import { WhatsAppIcon } from '../../components/common/Icons';
 import { urlVideoPara } from '../../config/videosProgramas';
@@ -232,6 +234,8 @@ export default function LandingPage() {
   const [convocatoria, setConvocatoria] = useState(null);
   const [abierta, setAbierta] = useState(0);
   const [seleccionado, setSeleccionado] = useState(null);
+  const [pasoGuia, setPasoGuia] = useState(0);
+  const [iaTrigger, setIaTrigger] = useState(0);
 
   const cerrarModal = useCallback(() => setSeleccionado(null), []);
 
@@ -298,10 +302,11 @@ export default function LandingPage() {
             </div>
           </a>
 
-          <nav className="ml-auto hidden items-center gap-7 text-sm font-medium text-slate-300 lg:flex">
+          <nav className="ml-auto hidden items-center gap-6 text-sm font-medium text-slate-300 lg:flex">
             <a href="#programas" className="transition hover:text-cyanx-light">Carreras</a>
             <a href="#ventajas" className="transition hover:text-cyanx-light">Ventajas</a>
-            <a href="#ruta" className="transition hover:text-cyanx-light">Pasos</a>
+            <a href="#ruta" className="transition hover:text-cyanx-light">Guía didáctica</a>
+            <Link to="/verificar" className="inline-flex items-center gap-1 transition hover:text-cyanx-light"><QrCode size={14} /> Verificar QR</Link>
             <a href="#preguntas" className="transition hover:text-cyanx-light">Preguntas</a>
           </nav>
 
@@ -344,12 +349,13 @@ export default function LandingPage() {
                 <Link to="/inscripcion" className="btn-cyan !px-6 !py-3.5 text-base">
                   Iniciar inscripción <ArrowRight size={18} />
                 </Link>
-                <a
-                  href="#programas"
-                  className="btn border border-white/20 bg-white/5 !px-6 !py-3.5 text-base text-white hover:bg-white/10"
+                <button
+                  type="button"
+                  onClick={() => setIaTrigger((n) => n + 1)}
+                  className="btn border border-cyanx/40 bg-cyanx/10 !px-5 !py-3.5 text-base text-cyanx-light hover:bg-cyanx/20"
                 >
-                  Explorar carreras
-                </a>
+                  <Sparkles size={17} /> Orientador IA
+                </button>
               </div>
 
               <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
@@ -505,21 +511,44 @@ export default function LandingPage() {
           </div>
         </Seccion>
 
-        <Seccion id="ruta" kicker="Flujo de registro" titulo="¿Cómo completar tu matrícula?">
+        <Seccion id="ruta" kicker="Guía didáctica interactiva" titulo="¿Cómo completar tu matrícula?">
           <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-            <div className="grid gap-4 sm:grid-cols-3">
-              {RUTA.map((paso) => (
-                <div key={paso.num} className="panel flex flex-col justify-between p-6">
-                  <div>
-                    <span className="inline-flex rounded-xl bg-ink px-3 py-1 font-mono text-sm font-bold text-cyanx-light">
-                      Paso {paso.num}
-                    </span>
-                    <h3 className="mt-4 font-display text-lg font-bold text-ink">{paso.titulo}</h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-500">{paso.texto}</p>
-                  </div>
-                  <div className="mt-5 h-1 w-12 rounded-full bg-gradient-to-r from-cyanx to-iris" />
-                </div>
-              ))}
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-3">
+                {RUTA.map((paso, idx) => {
+                  const active = pasoGuia === idx;
+                  return (
+                    <button
+                      key={paso.num}
+                      type="button"
+                      onClick={() => setPasoGuia(idx)}
+                      className={`panel flex flex-col justify-between p-6 text-left transition ${
+                        active ? 'border-cyanx ring-2 ring-cyanx/20 shadow-elevated' : 'hover:border-slate-300'
+                      }`}
+                    >
+                      <div>
+                        <span className={`inline-flex rounded-xl px-3 py-1 font-mono text-sm font-bold ${
+                          active ? 'bg-gradient-to-r from-cyanx to-indigo-600 text-white' : 'bg-ink text-cyanx-light'
+                        }`}>
+                          Paso {paso.num}
+                        </span>
+                        <h3 className="mt-4 font-display text-lg font-bold text-ink">{paso.titulo}</h3>
+                        <p className="mt-2 text-sm leading-6 text-slate-500">{paso.texto}</p>
+                      </div>
+                      <div className={`mt-5 h-1 rounded-full bg-gradient-to-r from-cyanx to-iris transition-all ${active ? 'w-full' : 'w-12'}`} />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="panel border-l-4 border-l-cyanx bg-white p-5">
+                <p className="kicker">Simulador rápido · Paso 0{pasoGuia + 1}</p>
+                <p className="mt-1.5 text-sm font-semibold text-ink">
+                  {pasoGuia === 0 && 'Ejemplo: Digitas 45678912 y nuestro sistema consulta RENIEC en segundos para rellenar tus nombres automáticamente.'}
+                  {pasoGuia === 1 && 'Ejemplo: Escribe 3 letras de tu colegio (como "SANTA" o "JORGE") para elegirlo del padrón MINEDU y agrega tu celular +51.'}
+                  {pasoGuia === 2 && 'Ejemplo: Seleccionas tu carrera favorita en las tarjetas visuales y recibes al instante la notificación "¡Felicidades, estás matriculado!".'}
+                </p>
+              </div>
             </div>
 
             <div className="panel flex flex-col justify-between bg-ink p-6 text-white sm:p-7">
@@ -618,6 +647,9 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-col gap-2 text-sm sm:items-end">
             <Link to="/inscripcion" className="font-semibold text-cyanx-light hover:underline">Ficha de matrícula</Link>
+            <Link to="/verificar" className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyanx-light">
+              <QrCode size={14} /> Verificar certificado QR
+            </Link>
             <Link to="/login" className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white">
               <Lock size={14} /> Portal administrativo
             </Link>
@@ -631,6 +663,13 @@ export default function LandingPage() {
       <AnimatePresence>
         {seleccionado ? <ModalPrograma programa={seleccionado} onCerrar={cerrarModal} /> : null}
       </AnimatePresence>
+
+      <AsistenteIA
+        mode="public"
+        programas={programas || []}
+        convocatoria={convocatoria}
+        externalOpenSignal={iaTrigger}
+      />
     </div>
   );
 }
