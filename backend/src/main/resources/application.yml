@@ -29,8 +29,14 @@ spring:
 
 app:
   initialization:
-    # Seeds and bulk catalog imports are opt-in; production must keep this false.
+    # Seeds and bulk catalog imports are opt-in; production must keep this false by default.
     enabled: ${APP_INITIALIZATION_ENABLED:false}
+  bootstrap-admin:
+    # First administrator creation/password recovery is opt-in and uses environment secrets only.
+    enabled: ${APP_BOOTSTRAP_ADMIN_ENABLED:false}
+    username: ${APP_BOOTSTRAP_ADMIN_USERNAME:}
+    password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
+    rotate-password: ${APP_BOOTSTRAP_ADMIN_ROTATE_PASSWORD:false}
   jwt:
     secret: ${JWT_SECRET:cna-inscripciones-dev-secret-key-2026-aacd-32b-min}
     expiration-ms: ${JWT_EXPIRATION_MS:28800000}
