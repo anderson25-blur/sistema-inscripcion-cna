@@ -30,16 +30,16 @@ import pe.edu.aacd.cna.exception.ExportException;
 @Component
 public class CertificadoPdfService {
 
-    private static final Color NAVY = new Color(21, 54, 74);
-    private static final Color TEAL = new Color(40, 124, 131);
-    private static final Color GOLD = new Color(185, 133, 59);
-    private static final Color TEXT = new Color(55, 69, 77);
+    private static final Color NAVY = new Color(48, 37, 43);
+    private static final Color TEAL = new Color(119, 128, 91);
+    private static final Color GOLD = new Color(196, 93, 67);
+    private static final Color TEXT = new Color(73, 59, 54);
     private static final DateTimeFormatter FECHA = DateTimeFormatter
             .ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "PE"));
 
     private static final Font INSTITUCION = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, NAVY);
     private static final Font SUBTITULO = FontFactory.getFont(FontFactory.HELVETICA, 9, TEAL);
-    private static final Font TITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 27, NAVY);
+    private static final Font TITULO = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 28, NAVY);
     private static final Font TEXTO = FontFactory.getFont(FontFactory.HELVETICA, 12, TEXT);
     private static final Font NOMBRE = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 23, NAVY);
     private static final Font PROGRAMA = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, TEAL);
@@ -77,12 +77,12 @@ public class CertificadoPdfService {
             institucion.setSpacingBefore(3);
             documento.add(institucion);
 
-            Paragraph unidad = new Paragraph("CENTRO DE NIVELACIÓN ACADÉMICA", SUBTITULO);
+            Paragraph unidad = new Paragraph("CENTRO DE NIVELACIÓN ACADÉMICA · IESTP", SUBTITULO);
             unidad.setAlignment(Element.ALIGN_CENTER);
             unidad.setSpacingBefore(5);
             documento.add(unidad);
 
-            Paragraph titulo = new Paragraph("CERTIFICADO DE CULMINACIÓN", TITULO);
+            Paragraph titulo = new Paragraph("CERTIFICADO DE CULMINACIÓN ACADÉMICA", TITULO);
             titulo.setAlignment(Element.ALIGN_CENTER);
             titulo.setSpacingBefore(24);
             titulo.setSpacingAfter(15);
