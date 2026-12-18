@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Activity, ArrowDownRight, ArrowUpRight, CalendarDays, ClipboardCheck, GraduationCap,
-  Layers3, Megaphone, Users,
+  Layers3, Megaphone, Route, Users,
 } from 'lucide-react';
 import {
   Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -73,19 +73,19 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-7">
-      <section className="admin-banner">
+      <section className="admin-banner atlas-dashboard-cover">
         <div className="relative z-[1] flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-[10px] font-extrabold uppercase tracking-[.21em] text-[#D99A5D]">Centro de Nivelación Académica · Gestión interna</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[.21em] text-[#D99A5D]">ATLAS CNA · CENTRO DE OPERACIONES</p>
             <h1 className="mt-3 font-display text-[35px] font-semibold leading-[1.08] tracking-tight text-[#FFFFFF] sm:text-[44px]">
-              Un espacio para ordenar<br className="hidden sm:block"/> el recorrido académico.
+              Cada expediente<br className="hidden sm:block"/> abre una nueva ruta.
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">
-              Consulta las fichas recibidas, revisa la oferta formativa y administra cada convocatoria desde una sola vista.
+              Una vista de control para revisar postulantes, organizar la oferta formativa y mantener en orden cada etapa del proceso.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link to="/admin/inscripciones" className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#B9783D] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#D46B4E]">
-                <ClipboardCheck size={16}/> Revisar postulantes <ArrowUpRight size={14}/>
+                <ClipboardCheck size={16}/> Explorar expedientes <ArrowUpRight size={14}/>
               </Link>
               <Link to="/admin/programas" className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/20 bg-white/[.06] px-4 py-2.5 text-xs font-bold text-white/85 transition hover:bg-white/10">
                 <Layers3 size={16}/> Oferta formativa
@@ -93,7 +93,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <div className="admin-banner-mark hidden sm:grid"><GraduationCap size={40} strokeWidth={1.2}/></div>
+            <div className="atlas-dashboard-orbit hidden sm:flex"><span>COORDENADAS</span><strong>26</strong><small>OPERACIÓN / CNA</small></div>
             <div className="min-w-[210px] rounded-2xl border border-white/12 bg-white/[.075] px-4 py-4 backdrop-blur">
               <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.15em] text-[#D99A5D]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#D99A5D]"/> Convocatoria actual

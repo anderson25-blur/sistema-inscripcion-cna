@@ -22,7 +22,7 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
         {!collapsed ? (
           <div className="min-w-0">
             <p className="font-display text-[25px] font-semibold leading-none tracking-tight text-[#FFFFFF]">
-              CNA<span className="text-[#D99A5D]">.</span>
+              ATLAS<span className="text-[#D99A5D]">/</span>
             </p>
             <p className="mt-2 max-w-[160px] text-[9px] font-bold uppercase leading-4 tracking-[.13em] text-white/50">
               Centro de Nivelación Académica
@@ -38,8 +38,8 @@ function SidebarContent({ collapsed = false, onNavigate, onToggle, onClose }) {
 
       {!collapsed ? (
         <div className="mx-4 mt-5 rounded-xl border border-white/10 bg-white/[.045] px-3 py-3">
-          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#D99A5D]">Área de trabajo</p>
-          <p className="mt-1 text-xs font-semibold text-white/85">Administración académica</p>
+          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#D99A5D]">Punto de control</p>
+          <p className="mt-1 text-xs font-semibold text-white/85">Operación académica</p>
         </div>
       ) : null}
 
