@@ -21,13 +21,13 @@ export default function ProgramasPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Catálogo académico"
-        title="Programas de Estudio"
-        description={`${activos} de ${crud.items.length} programas disponibles en la ficha pública.`}
-        actions={<button type="button" className="btn-gold" onClick={() => setForm({ ...VACIO })}><Plus size={16} /> Nuevo programa</button>}
+        eyebrow="Configuración · Oferta educativa"
+        title="Oferta formativa"
+        description={`${activos} de ${crud.items.length} programas están publicados y disponibles para selección en el formulario.`}
+        actions={<button type="button" className="btn-primary" onClick={() => setForm({ ...VACIO })}><Plus size={16} /> Nuevo programa</button>}
       />
       <DataTable
-        columns={[{ label: 'Programa' }, { label: 'Descripción' }, { label: 'Disponible' }, { label: '', align: 'right' }]}
+        columns={[{ label: 'Programa de estudio' }, { label: 'Descripción' }, { label: 'Estado de publicación' }, { label: '', align: 'right' }]}
         loading={crud.loading}
         rows={crud.items}
         empty={{ title: 'Sin programas', message: 'Registra el primer programa de estudio.' }}
@@ -35,8 +35,8 @@ export default function ProgramasPage() {
           <tr key={item.id} className="transition hover:bg-mist/70">
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-navy/5 text-navy"><GraduationCap size={18} /></span>
-                <span className="font-semibold text-navy">{item.nombre}</span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EBEFE4] text-[#69774F]"><GraduationCap size={18} /></span>
+                <span className="font-bold text-[#30252B]">{item.nombre}</span>
               </div>
             </td>
             <td className="max-w-md px-4 py-3 text-slate-500"><p className="line-clamp-2">{item.descripcion || '—'}</p></td>
