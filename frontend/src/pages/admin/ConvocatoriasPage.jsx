@@ -27,13 +27,13 @@ export default function ConvocatoriasPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Calendario de admisión"
-        title="Convocatorias"
-        description="Solo una convocatoria puede estar activa; al activar una, las demás se cierran."
-        actions={<button type="button" className="btn-gold" onClick={() => setForm({ ...VACIO })}><Plus size={16} /> Nueva convocatoria</button>}
+        eyebrow="Configuración · Periodos de ingreso"
+        title="Calendario de ingreso"
+        description="Programa los periodos de inscripción y controla cuál convocatoria recibe nuevas fichas."
+        actions={<button type="button" className="btn-primary" onClick={() => setForm({ ...VACIO })}><Plus size={16} /> Nueva convocatoria</button>}
       />
       <DataTable
-        columns={[{ label: 'Convocatoria' }, { label: 'Periodo' }, { label: 'Estado' }, { label: '', align: 'right' }]}
+        columns={[{ label: 'Proceso de ingreso' }, { label: 'Vigencia' }, { label: 'Situación' }, { label: '', align: 'right' }]}
         loading={crud.loading}
         rows={crud.items}
         empty={{ title: 'Sin convocatorias', message: 'Crea la primera convocatoria para abrir inscripciones.' }}
@@ -41,8 +41,8 @@ export default function ConvocatoriasPage() {
           <tr key={item.id} className="transition hover:bg-mist/70">
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.estado === 'ACTIVA' ? 'bg-gold-pale text-gold' : 'bg-slate-100 text-slate-400'}`}><Megaphone size={18} /></span>
-                <span className="font-semibold text-navy">{item.nombre}</span>
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.estado === 'ACTIVA' ? 'bg-[#F5E5DC] text-[#B65B43]' : 'bg-[#EDE7E0] text-[#9A8D82]'}`}><Megaphone size={18} /></span>
+                <span className="font-bold text-[#30252B]">{item.nombre}</span>
               </div>
             </td>
             <td className="px-4 py-3">
