@@ -4,22 +4,11 @@ import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 export default function Modal({
-  open,
-  onClose,
-  title,
-  subtitle,
-  icon: Icon,
-  size = 'md',
-  children,
-  footer,
-  className,
-  closable = true,
+  open, onClose, title, subtitle, icon: Icon, size = 'md', children, footer, className, closable = true,
 }) {
   useEffect(() => {
     if (!open || !closable) return undefined;
-    const onKey = (event) => {
-      if (event.key === 'Escape') onClose?.();
-    };
+    const onKey = (event) => { if (event.key === 'Escape') onClose?.(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, closable, onClose]);
@@ -30,43 +19,32 @@ export default function Modal({
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="no-print fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-navy-deep/60 p-4 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          className="no-print fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#21191E]/70 p-4 backdrop-blur-md"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={closable ? onClose : undefined}
         >
           <motion.div
-            role="dialog"
-            aria-modal="true"
+            role="dialog" aria-modal="true"
             aria-label={typeof title === 'string' ? title : undefined}
-            className={cn('card w-full overflow-hidden shadow-lift', widths[size], className)}
-            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            className={cn('w-full overflow-hidden rounded-[22px] border border-[#E6DED3] bg-[#FBF8F2] shadow-[0_34px_100px_-42px_rgba(33,25,30,.7)]', widths[size], className)}
+            initial={{ opacity: 0, y: 24, scale: .97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            exit={{ opacity: 0, y: 12, scale: .985 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 31 }}
             onMouseDown={(event) => event.stopPropagation()}
           >
             {title ? (
-              <div className="flex items-start gap-3 border-b border-line px-6 py-4">
-                {Icon ? (
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-navy/5 text-navy">
-                    <Icon size={18} />
-                  </span>
-                ) : null}
+              <div className="flex items-start gap-3 border-b border-[#E6DED3] bg-[#F4EDE3] px-6 py-5">
+                {Icon ? <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-[#F5E5DC] text-[#B6553D]"><Icon size={19} /></span> : null}
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-lg font-semibold text-navy">{title}</h3>
-                  {subtitle ? <p className="text-sm text-slate-500">{subtitle}</p> : null}
+                  <h3 className="font-display text-[21px] font-semibold leading-tight text-[#30252B]">{title}</h3>
+                  {subtitle ? <p className="mt-1 text-xs leading-5 text-[#897B70]">{subtitle}</p> : null}
                 </div>
-                {closable ? (
-                  <button type="button" className="icon-btn -mr-2" onClick={onClose} aria-label="Cerrar">
-                    <X size={18} />
-                  </button>
-                ) : null}
+                {closable ? <button type="button" className="icon-btn -mr-2" onClick={onClose} aria-label="Cerrar"><X size={18} /></button> : null}
               </div>
             ) : null}
-            <div className="px-6 py-5">{children}</div>
-            {footer ? <div className="flex justify-end gap-2 border-t border-line bg-mist px-6 py-4">{footer}</div> : null}
+            <div className="px-6 py-6">{children}</div>
+            {footer ? <div className="flex justify-end gap-2 border-t border-[#E6DED3] bg-[#F4EDE3] px-6 py-4">{footer}</div> : null}
           </motion.div>
         </motion.div>
       ) : null}
