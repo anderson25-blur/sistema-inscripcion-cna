@@ -15,7 +15,8 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      # Read-only schema policy by default. Schema changes require an explicit local override.
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:none}
     properties:
       hibernate:
         jdbc.time_zone: America/Lima
@@ -27,6 +28,9 @@ spring:
       write-dates-as-timestamps: false
 
 app:
+  initialization:
+    # Seeds and bulk catalog imports are opt-in; production must keep this false.
+    enabled: ${APP_INITIALIZATION_ENABLED:false}
   jwt:
     secret: ${JWT_SECRET:cna-inscripciones-dev-secret-key-2026-aacd-32b-min}
     expiration-ms: ${JWT_EXPIRATION_MS:28800000}
