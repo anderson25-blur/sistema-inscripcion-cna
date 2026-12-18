@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - rediseno-educativo-certificacion
   workflow_dispatch:
 
 permissions:
