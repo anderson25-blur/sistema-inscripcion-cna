@@ -144,6 +144,28 @@ header.sticky { box-shadow: 0 8px 24px -20px rgba(48,37,43,.42); }
 .admin-shell .admin-login-visual { background:linear-gradient(150deg,#30252B,#5C414B 58%,#91604E); }
 .admin-shell .admin-login-card { box-shadow:0 30px 80px -45px rgba(48,37,43,.55); }
 
+.admin-shell .btn-download {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:41px;padding:9px 14px;border-radius:11px;
+  font-size:11px;font-weight:800;letter-spacing:.03em;transition:all .18s ease;
+}
+.admin-shell .btn-download:hover { transform:translateY(-1px); }
+.admin-shell .btn-download:disabled { opacity:.55;cursor:not-allowed;transform:none; }
+.admin-shell .btn-download-excel { border:1px solid #C9D2BC;background:#EDF1E6;color:#526541; }
+.admin-shell .btn-download-excel:hover { background:#E4EBD9; }
+.admin-shell .btn-download-pdf { border:1px solid #E8C9BA;background:#F7E9E2;color:#A34F3D; }
+.admin-shell .btn-download-pdf:hover { background:#F2DED4; }
+.admin-shell .page-actions .btn-primary { box-shadow:0 9px 20px -15px rgba(196,93,67,.8); }
+.admin-shell .admin-filter-panel .field,
+.admin-shell .admin-filter-panel .select { background:#fffdfa; }
+.admin-shell .admin-filter-panel .btn-ghost { min-height:42px; }
+.admin-shell .data-table-wrap table { min-width:780px; }
+.admin-shell .data-table-wrap thead th { white-space:nowrap; }
+.admin-shell .data-table-wrap tbody td { padding-top:15px;padding-bottom:15px; }
+.admin-shell .data-table-wrap tbody tr:last-child td { border-bottom:0; }
+.admin-shell .admin-sidebar::-webkit-scrollbar { width:5px; }
+.admin-shell .admin-sidebar::-webkit-scrollbar-thumb { background:rgba(255,255,255,.18);border-radius:99px; }
+
+
 @media (max-width: 640px) {
   .card { border-radius:1rem; }
   .admin-shell .admin-page { padding:20px 14px 36px; }
