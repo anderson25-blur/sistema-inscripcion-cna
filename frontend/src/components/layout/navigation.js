@@ -1,11 +1,11 @@
 import { ClipboardList, GraduationCap, LayoutDashboard, Megaphone, Users } from 'lucide-react';
 
 export const NAV_LINKS = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, key: 'dashboard', section: 'Gestión' },
-  { to: '/admin/inscripciones', label: 'Inscripciones', icon: ClipboardList, key: 'inscripciones', section: 'Gestión' },
-  { to: '/admin/programas', label: 'Programas de Estudio', icon: GraduationCap, key: 'programas', section: 'Administración' },
-  { to: '/admin/convocatorias', label: 'Convocatorias', icon: Megaphone, key: 'convocatorias', section: 'Administración' },
-  { to: '/admin/usuarios', label: 'Usuarios', icon: Users, key: 'usuarios', section: 'Administración' },
+  { to: '/admin/dashboard', label: 'Resumen', icon: LayoutDashboard, key: 'dashboard' },
+  { to: '/admin/inscripciones', label: 'Postulantes', icon: ClipboardList, key: 'inscripciones' },
+  { to: '/admin/programas', label: 'Carreras', icon: GraduationCap, key: 'programas' },
+  { to: '/admin/convocatorias', label: 'Convocatorias', icon: Megaphone, key: 'convocatorias' },
+  { to: '/admin/usuarios', label: 'Accesos', icon: Users, key: 'usuarios' },
 ];
 
 export function linkForPath(pathname) {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogIn, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LogIn, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import InstitutionalLogo from '../../components/common/InstitutionalLogo';
 import { useAuth } from '../../context/AuthContext';
@@ -38,76 +38,80 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-navy lg:block">
-        <img src="/images/login-bg.svg" alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <div className="flex items-center gap-3">
-            <InstitutionalLogo className="h-14 w-14 rounded-full bg-white p-1 ring-2 ring-gold/60" />
-            <div>
-              <p className="font-display text-xl font-bold">CNA · Panel institucional</p>
-              <p className="text-sm text-white/60">IESTP Andrés Avelino Cáceres Dorregaray</p>
-            </div>
-          </div>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold text-gold-soft ring-1 ring-gold/40">
-              <ShieldCheck size={13} /> Acceso restringido por rol
-            </span>
-            <h1 className="mt-4 max-w-lg font-display text-5xl font-extrabold leading-[1.05]">
-              Gestión de postulantes del <span className="text-gold-soft">Centro de Nivelación</span>
-            </h1>
-            <p className="mt-5 max-w-md text-white/70">
-              Revisa inscripciones, verifica postulantes y exporta reportes. Las acciones disponibles dependen de tu rol: administrador, operador o consulta.
-            </p>
-          </motion.div>
-          <p className="text-xs text-white/40">Sesión protegida con JWT · Contraseñas cifradas con BCrypt</p>
-        </div>
-      </section>
-
-      <section className="flex items-center justify-center bg-mist bg-[url('/images/pattern-grid.svg')] px-4 py-10">
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
-          <Link to="/" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-navy">
-            <ArrowLeft size={16} /> Volver a la ficha pública
+    <div className="hero-mesh flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-5xl">
+        <div className="mb-5 flex items-center justify-between">
+          <Link to="/" className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 backdrop-blur transition hover:bg-white/10">
+            <ArrowLeft size={15} /> Volver al portal público
           </Link>
-          <form onSubmit={onSubmit} className="card relative overflow-hidden p-7 sm:p-8">
-            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-navy via-navy-royal to-gold" />
-            <div className="mb-6 flex items-center gap-3 lg:hidden">
-              <InstitutionalLogo className="h-12 w-12" />
-              <p className="font-display text-lg font-bold text-navy">CNA · IESTP AACD</p>
+          <span className="hidden items-center gap-1.5 text-xs font-medium text-slate-400 sm:inline-flex">
+            <ShieldCheck size={14} className="text-cyanx-light" /> Autenticación JWT · BCrypt
+          </span>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="grid overflow-hidden rounded-3xl border border-white/15 bg-white shadow-elevated lg:grid-cols-[1fr_1.05fr]"
+        >
+          <form onSubmit={onSubmit} className="flex flex-col justify-center p-7 sm:p-10">
+            <div className="flex items-center gap-3">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-surface p-1.5 ring-1 ring-line">
+                <InstitutionalLogo className="h-full w-full" />
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyanx-dark">Intranet CNA</p>
+                <p className="font-display text-sm font-bold text-ink">IESTP Andrés Avelino Cáceres D.</p>
+              </div>
             </div>
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-navy text-gold-soft"><KeyRound size={22} /></span>
-            <h2 className="mt-4 font-display text-2xl font-bold text-navy">Iniciar sesión</h2>
-            <p className="mt-1 text-sm text-slate-500">Ingresa con tu cuenta del personal del CNA.</p>
+
+            <h1 className="mt-7 font-display text-3xl font-bold text-ink">Acceso al Panel</h1>
+            <p className="mt-1.5 text-sm text-slate-500">
+              Ingresa tus credenciales institucionales para administrar las matrículas del CNA.
+            </p>
 
             {error ? (
-              <motion.p role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+              <motion.p
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+              >
                 {error}
               </motion.p>
             ) : null}
 
-            <label className="mt-5 block">
-              <span className="label">Usuario</span>
+            <label className="mt-6 block">
+              <span className="tech-label">Usuario</span>
               <div className="relative">
                 <UserRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <input className="field" value={usuario} onChange={(e) => setUsuario(e.target.value)} autoComplete="username" placeholder="Ingrese su usuario" required />
+                <input
+                  className="tech-input"
+                  value={usuario}
+                  onChange={(e) => setUsuario(e.target.value)}
+                  autoComplete="username"
+                  placeholder="Ingresa tu usuario"
+                  required
+                />
               </div>
             </label>
+
             <label className="mt-4 block">
-              <span className="label">Contraseña</span>
+              <span className="tech-label">Contraseña</span>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 <input
-                  className="field pr-12"
+                  className="tech-input pr-12"
                   type={verPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
-                  placeholder="Ingrese su contraseña"
+                  placeholder="Ingresa tu contraseña"
                   required
                 />
                 <button
                   type="button"
-                  className="icon-btn absolute right-1.5 top-1/2 -translate-y-1/2"
+                  className="icon-action absolute right-1.5 top-1/2 -translate-y-1/2"
                   onClick={() => setVerPassword((v) => !v)}
                   aria-label={verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
@@ -115,13 +119,46 @@ export default function LoginPage() {
                 </button>
               </div>
             </label>
-            <button className="btn-primary mt-6 w-full !py-3" type="submit" disabled={loading}>
-              {loading ? <Loader2 size={17} className="animate-spin" /> : <LogIn size={17} />}
-              {loading ? 'Ingresando…' : 'Entrar al panel'}
+
+            <button className="btn-cyan mt-7 w-full !py-3 text-base" type="submit" disabled={loading}>
+              {loading ? <Loader2 size={18} className="animate-spin" /> : <LogIn size={18} />}
+              {loading ? 'Validando acceso…' : 'Ingresar al sistema'}
             </button>
           </form>
+
+          <aside className="relative hidden flex-col justify-between overflow-hidden bg-ink p-10 text-white lg:flex">
+            <img
+              src="/images/login-portal.jpg"
+              alt="Seguridad y gestión institucional"
+              className="absolute inset-0 h-full w-full object-cover opacity-55"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/35" />
+
+            <div className="relative flex justify-end">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyanx/40 bg-ink/70 px-3 py-1 text-xs font-semibold text-cyanx-light backdrop-blur">
+                <Sparkles size={13} /> Control por roles RBAC
+              </span>
+            </div>
+
+            <div className="relative space-y-4">
+              <h2 className="font-display text-3xl font-bold leading-tight">
+                Gestión integral de{' '}
+                <span className="text-cyanx-light">admisión académica</span>
+              </h2>
+              <p className="text-sm leading-6 text-slate-300">
+                Supervisa postulantes en tiempo real, administra carreras, controla convocatorias y exporta reportes oficiales en Excel o PDF.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {['Administrador', 'Operador', 'Consulta'].map((rol) => (
+                  <span key={rol} className="rounded-lg border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200 backdrop-blur">
+                    {rol}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </aside>
         </motion.div>
-      </section>
+      </div>
     </div>
   );
 }

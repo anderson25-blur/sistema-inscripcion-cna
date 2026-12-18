@@ -21,11 +21,11 @@ export function fechaCorta(iso) {
 }
 
 const AVATAR_TONES = [
-  'bg-sky-100 text-sky-800',
-  'bg-amber-100 text-amber-800',
-  'bg-emerald-100 text-emerald-800',
-  'bg-indigo-100 text-indigo-800',
-  'bg-rose-100 text-rose-800',
+  'bg-cyanx-pale text-cyanx-dark ring-1 ring-cyanx/25',
+  'bg-iris-pale text-iris-dark ring-1 ring-iris/25',
+  'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-500/20',
+  'bg-teal-50 text-teal-700 ring-1 ring-teal-500/20',
+  'bg-slate-100 text-ink ring-1 ring-slate-300/60',
 ];
 
 export function avatarTone(seed = '') {

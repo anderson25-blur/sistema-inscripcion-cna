@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { School } from 'lucide-react';
+import { Loader2, School } from 'lucide-react';
 import { buscarColegios } from '../../services/publicInscripcionService';
 
 const MIN_CARACTERES = 3;
@@ -80,14 +80,14 @@ export default function ColegioAutocomplete({ value, onChange }) {
     <div ref={contenedor} className="relative">
       <School className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
       <input
-        className="field"
+        className="tech-input pr-10"
         role="combobox"
         autoComplete="off"
         aria-autocomplete="list"
         aria-expanded={mostrarLista}
         aria-controls={listaId}
         aria-activedescendant={activo >= 0 ? `${listaId}-${activo}` : undefined}
-        placeholder="Escribe al menos 3 letras, ej. «jorge»"
+        placeholder="Escribe al menos 3 letras (ej. «jorge»)"
         value={value}
         maxLength={180}
         required
@@ -99,9 +99,14 @@ export default function ColegioAutocomplete({ value, onChange }) {
         onFocus={() => setAbierto(true)}
         onKeyDown={manejarTecla}
       />
+      {buscando ? (
+        <Loader2 size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin text-cyanx" />
+      ) : null}
       {mostrarLista && (
-        <ul id={listaId} role="listbox" className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-          {buscando && opciones.length === 0 && <li className="px-4 py-2.5 text-sm text-slate-500">Buscando…</li>}
+        <ul id={listaId} role="listbox" className="absolute z-20 mt-1.5 max-h-64 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-elevated">
+          {buscando && opciones.length === 0 && (
+            <li className="px-4 py-2.5 text-sm text-slate-500">Buscando institución educativa…</li>
+          )}
           {opciones.map((colegio, i) => (
             <li
               key={colegio.id}
@@ -113,16 +118,16 @@ export default function ColegioAutocomplete({ value, onChange }) {
                 seleccionar(colegio);
               }}
               onMouseEnter={() => setActivo(i)}
-              className={`cursor-pointer px-4 py-2.5 text-sm ${i === activo ? 'bg-slate-100 text-slate-900' : 'text-slate-700'}`}
+              className={`cursor-pointer px-4 py-2.5 text-sm transition ${i === activo ? 'bg-cyanx-pale text-ink' : 'text-slate-700 hover:bg-slate-50'}`}
             >
-              <span className="block font-medium">{colegio.nombre}</span>
+              <span className="block font-semibold">{colegio.nombre}</span>
               {colegio.distrito && <span className="block text-xs text-slate-500">{colegio.distrito}</span>}
             </li>
           ))}
         </ul>
       )}
       {sinCoincidencias && (
-        <p className="mt-1.5 text-xs text-slate-500">Sin coincidencias. Si tu colegio no aparece, escribe su nombre completo.</p>
+        <p className="mt-1.5 text-xs text-slate-500">Sin coincidencias en el padrón. Escribe el nombre completo de tu colegio.</p>
       )}
     </div>
   );

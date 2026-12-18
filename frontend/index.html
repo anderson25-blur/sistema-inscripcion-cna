@@ -3,74 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Centro de Nivelación Académica · IESTP Andrés Avelino Cáceres Dorregaray</title>
+    <title>Portal CNA · IESTP Andrés Avelino Cáceres Dorregaray</title>
     <meta
       name="description"
-      content="Matricúlate en el Centro de Nivelación Académica del IESTP Andrés Avelino Cáceres Dorregaray. Elige tu carrera, mira su video y recibe tu constancia."
+      content="Portal de admisión e inscripción en línea al Centro de Nivelación Académica del IESTP Andrés Avelino Cáceres Dorregaray."
     />
-    <meta name="theme-color" content="#FAF7F2" />
+    <meta name="theme-color" content="#0F172A" />
     <link rel="icon" type="image/png" href="/images/logo-institucion.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <style>
-      html, body { margin: 0; background: #faf7f2; }
-      .splash {
+      html, body { margin: 0; background: #0f172a; }
+      .boot-screen {
         min-height: 100vh;
         display: grid;
         place-items: center;
-        font-family: 'Manrope', system-ui, sans-serif;
-        color: #1c1917;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(6, 182, 212, 0.18), transparent 45%),
+          radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.2), transparent 45%),
+          #0f172a;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #f8fafc;
       }
-      .splash-box { text-align: center; padding: 24px; }
-      .splash img { width: 96px; height: auto; animation: splash-latido 1.6s ease-in-out infinite; }
-      .splash-titulo {
+      .boot-card { text-align: center; padding: 28px; }
+      .boot-card img {
+        width: 84px;
+        height: auto;
+        filter: drop-shadow(0 0 18px rgba(6, 182, 212, 0.35));
+        animation: boot-pulse 1.8s ease-in-out infinite;
+      }
+      .boot-title {
         margin: 18px 0 0;
-        font-family: 'Fraunces', Georgia, serif;
-        font-size: 22px;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        font-size: 20px;
         font-weight: 700;
+        letter-spacing: -0.02em;
       }
-      .splash-sub { margin: 4px 0 0; font-size: 13px; color: #78716c; }
-      .splash-barra {
+      .boot-sub { margin: 6px 0 0; font-size: 13px; color: #94a3b8; }
+      .boot-track {
         margin: 20px auto 0;
-        width: 180px;
+        width: 190px;
         height: 4px;
         border-radius: 999px;
-        background: #e7e0d6;
+        background: rgba(148, 163, 184, 0.2);
         overflow: hidden;
       }
-      .splash-barra span {
+      .boot-track span {
         display: block;
         height: 100%;
-        width: 40%;
+        width: 45%;
         border-radius: inherit;
-        background: #e8553d;
-        animation: splash-deslizar 1.2s ease-in-out infinite;
+        background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+        animation: boot-slide 1.15s ease-in-out infinite;
       }
-      @keyframes splash-latido {
+      @keyframes boot-pulse {
         0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.06); }
+        50% { transform: scale(1.05); }
       }
-      @keyframes splash-deslizar {
-        0% { transform: translateX(-100%); }
-        100% { transform: translateX(260%); }
+      @keyframes boot-slide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(240%); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .splash img, .splash-barra span { animation: none; }
+        .boot-card img, .boot-track span { animation: none; }
       }
     </style>
   </head>
   <body>
     <div id="root">
-      <div class="splash" role="status" aria-live="polite">
-        <div class="splash-box">
+      <div class="boot-screen" role="status" aria-live="polite">
+        <div class="boot-card">
           <img src="/images/logo-institucion.png" alt="Logo del IESTP Andrés Avelino Cáceres Dorregaray" />
-          <p class="splash-titulo">Centro de Nivelación Académica</p>
-          <p class="splash-sub">Preparando tu inscripción…</p>
-          <div class="splash-barra"><span></span></div>
+          <p class="boot-title">Centro de Nivelación Académica</p>
+          <p class="boot-sub">Cargando plataforma de matrícula…</p>
+          <div class="boot-track"><span></span></div>
         </div>
       </div>
     </div>

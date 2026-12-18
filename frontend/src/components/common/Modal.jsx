@@ -30,7 +30,7 @@ export default function Modal({
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="no-print fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-navy-deep/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink-deep/70 p-4 backdrop-blur-md"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -40,33 +40,34 @@ export default function Modal({
             role="dialog"
             aria-modal="true"
             aria-label={typeof title === 'string' ? title : undefined}
-            className={cn('card w-full overflow-hidden shadow-lift', widths[size], className)}
+            className={cn('panel relative w-full overflow-hidden shadow-elevated', widths[size], className)}
             initial={{ opacity: 0, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
             onMouseDown={(event) => event.stopPropagation()}
           >
+            <div className="h-1 w-full bg-gradient-to-r from-cyanx via-indigo-500 to-iris" />
             {title ? (
               <div className="flex items-start gap-3 border-b border-line px-6 py-4">
                 {Icon ? (
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-navy/5 text-navy">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-cyanx-light">
                     <Icon size={18} />
                   </span>
                 ) : null}
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-lg font-semibold text-navy">{title}</h3>
+                  <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
                   {subtitle ? <p className="text-sm text-slate-500">{subtitle}</p> : null}
                 </div>
                 {closable ? (
-                  <button type="button" className="icon-btn -mr-2" onClick={onClose} aria-label="Cerrar">
+                  <button type="button" className="icon-action -mr-2" onClick={onClose} aria-label="Cerrar">
                     <X size={18} />
                   </button>
                 ) : null}
               </div>
             ) : null}
             <div className="px-6 py-5">{children}</div>
-            {footer ? <div className="flex justify-end gap-2 border-t border-line bg-mist px-6 py-4">{footer}</div> : null}
+            {footer ? <div className="flex justify-end gap-2 border-t border-line bg-surface px-6 py-4">{footer}</div> : null}
           </motion.div>
         </motion.div>
       ) : null}

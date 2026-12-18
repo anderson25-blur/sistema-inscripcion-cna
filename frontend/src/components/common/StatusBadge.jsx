@@ -2,12 +2,12 @@ import { cn } from '../../utils/cn';
 import { ESTADO_LABEL } from '../../utils/labels';
 
 const STYLES = {
-  REGISTRADA: { box: 'bg-sky-50 text-sky-800 ring-sky-200', dot: 'bg-sky-500' },
-  VERIFICADA: { box: 'bg-emerald-50 text-emerald-800 ring-emerald-200', dot: 'bg-emerald-500' },
-  ANULADA: { box: 'bg-red-50 text-red-700 ring-red-200', dot: 'bg-red-500' },
-  ACTIVA: { box: 'bg-emerald-50 text-emerald-800 ring-emerald-200', dot: 'bg-emerald-500' },
+  REGISTRADA: { box: 'bg-cyanx-pale text-cyanx-dark ring-cyanx/30', dot: 'bg-cyanx' },
+  VERIFICADA: { box: 'bg-iris-pale text-iris-dark ring-iris/30', dot: 'bg-iris' },
+  ANULADA: { box: 'bg-rose-50 text-rose-700 ring-rose-200', dot: 'bg-rose-500' },
+  ACTIVA: { box: 'bg-emerald-50 text-emerald-700 ring-emerald-200', dot: 'bg-emerald-500' },
   CERRADA: { box: 'bg-slate-100 text-slate-600 ring-slate-200', dot: 'bg-slate-400' },
-  true: { box: 'bg-emerald-50 text-emerald-800 ring-emerald-200', dot: 'bg-emerald-500' },
+  true: { box: 'bg-emerald-50 text-emerald-700 ring-emerald-200', dot: 'bg-emerald-500' },
   false: { box: 'bg-slate-100 text-slate-600 ring-slate-200', dot: 'bg-slate-400' },
 };
 
